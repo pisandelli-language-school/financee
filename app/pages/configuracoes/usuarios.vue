@@ -140,7 +140,6 @@ dd-stack
         :model-value="usersStore.filters.search"
         placeholder="Buscar usuário"
         @update:model-value="handleSearch"
-        small
       )
 
     template(#cell-name="{ row }")

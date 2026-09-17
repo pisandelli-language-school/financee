@@ -236,7 +236,6 @@ dd-stack
         :model-value="jobsStore.filters.search"
         placeholder="Buscar job..."
         @update:model-value="handleSearch"
-        small
       )
       dd-select(
         :model-value="jobsStore.filters.mode"

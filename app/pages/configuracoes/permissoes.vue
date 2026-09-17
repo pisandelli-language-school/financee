@@ -125,7 +125,6 @@ dd-stack
         :model-value="permissionsStore.filters.search"
         placeholder="Buscar papel"
         @update:model-value="handleSearch"
-        small
       )
 
     template(#cell-name="{ row }")

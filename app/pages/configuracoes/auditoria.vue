@@ -130,7 +130,6 @@ dd-stack
         :model-value="auditStore.filters.search"
         placeholder="Buscar evento"
         @update:model-value="handleSearch"
-        small
       )
       dd-select(
         :model-value="auditStore.filters.severity"

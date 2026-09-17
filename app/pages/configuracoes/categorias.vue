@@ -194,7 +194,6 @@ dd-stack
         :model-value="categoriesStore.filters.search"
         placeholder="Buscar..."
         @update:model-value="handleSearch"
-        small
       )
       dd-select(
         :model-value="categoriesStore.filters.type"
