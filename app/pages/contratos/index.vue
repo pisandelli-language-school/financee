@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { getContractStatusBadgeAttrs } from '~/utils/contract-status'
 import { ContractsModule } from '~/api/contracts'
 import type { AppTableColumn } from '~/types/backoffice'
 import {
@@ -337,31 +338,6 @@ function getStatusLabel(value: string) {
   return contractStatusOptions.find(option => option.value === value)?.label ?? value
 }
 
-function getStatusBadgeAttrs(status: ContractStatus) {
-  switch (status) {
-    case 'ACTIVE':
-      return { success: true }
-
-    case 'PROPOSAL':
-      return { info: true }
-
-    case 'RENEWED':
-      return { primary: true, outline: true }
-
-    case 'CLOSED':
-      return { warning: true }
-
-    case 'CANCELED':
-      return { danger: true, outline: true }
-
-    case 'LOCKED':
-      return { info: true, outline: true }
-
-    default:
-      return { outline: true }
-  }
-}
-
 function getRenewalContext(row: ContractRecord) {
   const lines = [`${row.entriesCount} lançamento(s) vinculado(s)`]
 
@@ -476,7 +452,7 @@ dd-stack
           ) {{ line }}
 
     template(#cell-status="{ row }")
-      dd-badge(v-bind="getStatusBadgeAttrs(row.status)") {{ getStatusLabel(row.status) }}
+      dd-badge(v-bind="getContractStatusBadgeAttrs(row.status)") {{ getStatusLabel(row.status) }}
 
     template(#cell-startDate="{ row }")
       span {{ formatDate(row.startDate) }}

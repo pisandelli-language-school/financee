@@ -2,6 +2,7 @@
 import type { AppTableColumn } from '~/types/backoffice'
 import { contractStatusOptions } from '~/types/contracts'
 import type { ContractStatus } from '~/types/contracts'
+import { getContractStatusBadgeAttrs } from '~/utils/contract-status'
 import { useReportsStore } from '~~/stores/useReportsStore'
 import { useUserPreferencesStore } from '~~/stores/useUserPreferencesStore'
 import {
@@ -230,6 +231,7 @@ dd-stack
 
       dd-table(
         v-if="!isEmpty"
+        data-contract-report-table
         :columns="columns"
         :data="items"
         :loading="reportsStore.loading"
@@ -240,9 +242,7 @@ dd-stack
             span(v-if="row.renewalOfTitle" :class="fin.supportText") Renovação de {{ row.renewalOfTitle }}
 
         template(#cell-status="{ row }")
-          dd-badge(
-            :color="row.status === 'ACTIVE' ? 'success' : row.status === 'RENEWED' ? 'info' : row.status === 'LOCKED' ? 'warning' : row.status === 'CANCELED' ? 'danger' : 'secondary'"
-          ) {{ getStatusLabel(row.status) }}
+          dd-badge(v-bind="getContractStatusBadgeAttrs(row.status)") {{ getStatusLabel(row.status) }}
 
         template(#cell-startDate="{ row }")
           span {{ formatDate(row.startDate) }}
@@ -265,6 +265,11 @@ dd-stack
 </template>
 
 <style module="fin">
+/* Daredash issue #69: sortable headers do not respect column alignment. */
+:global([data-contract-report-table] th:nth-child(3) > button) {
+  justify-content: center;
+}
+
 .summaryGrid {
   --dd-grid-column-min-width: 16rem;
   --dd-grid-gap: v('space.md');

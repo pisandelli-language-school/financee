@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { getContractStatusBadgeAttrs } from '~/utils/contract-status'
 import {
   contractStatusOptions,
   contractBillingModelOptions,
@@ -54,31 +55,6 @@ function getStatusLabel(status: ContractStatus) {
   return contractStatusOptions.find(option => option.value === status)?.label ?? status
 }
 
-function getStatusBadgeAttrs(status: ContractStatus) {
-  switch (status) {
-    case 'ACTIVE':
-      return { success: true }
-
-    case 'PROPOSAL':
-      return { info: true }
-
-    case 'RENEWED':
-      return { primary: true, outline: true }
-
-    case 'CLOSED':
-      return { warning: true }
-
-    case 'CANCELED':
-      return { danger: true, outline: true }
-
-    case 'LOCKED':
-      return { info: true, outline: true }
-
-    default:
-      return { outline: true }
-  }
-}
-
 function formatDate(value: string | null) {
   if (!value) {
     return '-'
@@ -119,7 +95,7 @@ dd-modal(
                       |  · Término previsto: {{ formatDate(item.expectedEndDate) }}
                 dd-cluster(compact)
                   dd-badge(outline) {{ getRelationLabel(item.relation) }}
-                  dd-badge(v-bind="getStatusBadgeAttrs(item.status)") {{ getStatusLabel(item.status) }}
+                  dd-badge(v-bind="getContractStatusBadgeAttrs(item.status)") {{ getStatusLabel(item.status) }}
               span Valor final: #[strong {{ currencyFormatter.format(item.finalAmount) }}] · Cobrança: {{ getBillingLabel(item.billingModel) }} · Carga horária: {{ item.totalHours == null ? 'Não informada' : `${item.totalHours} h` }}
               span(v-if="index > 0" :class="fin.meta")
                 | Renovação de {{ items[index - 1]?.title }} · Variação do valor final: {{ formatDifference(item.finalAmount - (items[index - 1]?.finalAmount ?? 0)) }}
