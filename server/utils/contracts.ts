@@ -606,6 +606,9 @@ export async function getContractHistory(id: string) {
       status: true,
       startDate: true,
       expectedEndDate: true,
+      finalAmount: true,
+      totalHours: true,
+      billingModel: true,
       renewalOfContractId: true,
       renewedBy: {
         where: {
@@ -650,6 +653,9 @@ export async function getContractHistory(id: string) {
         status: true,
         startDate: true,
         expectedEndDate: true,
+        finalAmount: true,
+        totalHours: true,
+        billingModel: true,
         renewalOfContractId: true,
       },
     })
@@ -664,6 +670,9 @@ export async function getContractHistory(id: string) {
       status: previous.status,
       startDate: previous.startDate.toISOString().slice(0, 10),
       expectedEndDate: previous.expectedEndDate ? previous.expectedEndDate.toISOString().slice(0, 10) : null,
+      finalAmount: Number(previous.finalAmount),
+      totalHours: previous.totalHours,
+      billingModel: previous.billingModel,
       relation: 'PREVIOUS',
     })
 
@@ -677,6 +686,9 @@ export async function getContractHistory(id: string) {
     status: current.status,
     startDate: current.startDate.toISOString().slice(0, 10),
     expectedEndDate: current.expectedEndDate ? current.expectedEndDate.toISOString().slice(0, 10) : null,
+    finalAmount: Number(current.finalAmount),
+    totalHours: current.totalHours,
+    billingModel: current.billingModel,
     relation: 'CURRENT',
   })
 
@@ -694,6 +706,9 @@ export async function getContractHistory(id: string) {
         status: true,
         startDate: true,
         expectedEndDate: true,
+        finalAmount: true,
+        totalHours: true,
+        billingModel: true,
       },
       orderBy: [
         { startDate: 'asc' },
@@ -711,6 +726,9 @@ export async function getContractHistory(id: string) {
       status: next.status,
       startDate: next.startDate.toISOString().slice(0, 10),
       expectedEndDate: next.expectedEndDate ? next.expectedEndDate.toISOString().slice(0, 10) : null,
+      finalAmount: Number(next.finalAmount),
+      totalHours: next.totalHours,
+      billingModel: next.billingModel,
       relation: 'NEXT',
     })
 

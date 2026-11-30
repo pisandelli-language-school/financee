@@ -31,6 +31,9 @@ function createHistoryRecord(overrides: Record<string, unknown> = {}) {
     startDate: new Date('2026-08-01T00:00:00.000Z'),
     expectedEndDate: new Date('2026-12-31T00:00:00.000Z'),
     renewalOfContractId: null,
+    finalAmount: 1200,
+    totalHours: 40,
+    billingModel: 'CASH',
     renewedBy: [],
     ...overrides,
   }
@@ -74,6 +77,9 @@ describe('contract history', () => {
         status: 'RENEWED',
         startDate: '2026-01-01',
         expectedEndDate: '2026-07-31',
+        finalAmount: 1200,
+        totalHours: 40,
+        billingModel: 'CASH',
         relation: 'PREVIOUS',
       },
       {
@@ -82,6 +88,9 @@ describe('contract history', () => {
         status: 'ACTIVE',
         startDate: '2026-08-01',
         expectedEndDate: '2026-12-31',
+        finalAmount: 1200,
+        totalHours: 40,
+        billingModel: 'CASH',
         relation: 'CURRENT',
       },
       {
@@ -90,6 +99,9 @@ describe('contract history', () => {
         status: 'ACTIVE',
         startDate: '2027-01-01',
         expectedEndDate: '2027-06-30',
+        finalAmount: 1200,
+        totalHours: 40,
+        billingModel: 'CASH',
         relation: 'NEXT',
       },
     ])
@@ -114,6 +126,9 @@ describe('contract history', () => {
         status: 'ACTIVE',
         startDate: '2026-08-01',
         expectedEndDate: '2026-12-31',
+        finalAmount: 1200,
+        totalHours: 40,
+        billingModel: 'CASH',
         relation: 'CURRENT',
       },
     ])

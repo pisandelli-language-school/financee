@@ -94,6 +94,9 @@ export interface ContractHistoryRecord {
   status: ContractStatus
   startDate: string
   expectedEndDate: string | null
+  finalAmount: number
+  totalHours: number | null
+  billingModel: ContractBillingModel
   relation: 'CURRENT' | 'PREVIOUS' | 'NEXT'
 }
 
