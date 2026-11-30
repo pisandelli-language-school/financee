@@ -173,6 +173,7 @@ export interface DreReport {
 export interface ContractsReportItem {
   id: string
   title: string
+  clientId: string
   clientName: string
   status: ContractStatus
   startDate: string
