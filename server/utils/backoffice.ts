@@ -32,6 +32,7 @@ import type {
   TagRecord,
 } from '~~/app/types/backoffice'
 import { prisma } from '~~/server/utils/prisma'
+import { tagBackground, tagTextColor } from '~~/app/utils/tagColors'
 
 type BackofficeSection =
   | 'categorias'
@@ -392,8 +393,8 @@ function mapTag(record: { id: string; name: string; bgColor: string | null; text
   return {
     id: record.id,
     name: record.name,
-    bgColor: record.bgColor,
-    textColor: record.textColor,
+    bgColor: record.bgColor ? tagBackground(record.bgColor) : null,
+    textColor: record.bgColor ? tagTextColor : null,
     isActive: record.isActive,
     createdAt: record.createdAt.toISOString(),
     updatedAt: record.updatedAt.toISOString(),
@@ -807,8 +808,8 @@ export function normalizeTagPayload(payload: TagFormValues) {
 
   return {
     name,
-    bgColor: optionalString(payload.bgColor),
-    textColor: optionalString(payload.textColor),
+    bgColor: optionalString(payload.bgColor) ? tagBackground(payload.bgColor) : null,
+    textColor: optionalString(payload.bgColor) ? tagTextColor : null,
     isActive: parseBoolean(payload.isActive, true),
   }
 }

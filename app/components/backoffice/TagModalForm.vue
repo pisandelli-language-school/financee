@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { TagFormValues } from '~/types/backoffice'
+import { tagBackground, tagPalette, tagTextColor } from '~/utils/tagColors'
 
 const props = defineProps<{
   open: boolean
@@ -14,21 +15,6 @@ const emit = defineEmits<{
   (event: 'save'): void
 }>()
 
-const {
-  public: {
-    daredash: { prefix = 'dd' } = {},
-  },
-} = useRuntimeConfig()
-
-const paletteFamilies = ['secondary', 'primary', 'info', 'accent', 'warning', 'danger'] as const
-const palette = paletteFamilies.map((family) => ({
-  family,
-  background: cssToken(prefix, family, 300),
-  foreground: cssToken(prefix, family, 700),
-}))
-const defaultBackgroundColor = cssToken(prefix, 'secondary', 200)
-const defaultTextColor = cssToken(prefix, 'secondary', 700)
-
 function updateField<K extends keyof TagFormValues>(field: K, value: TagFormValues[K]) {
   emit('update:modelValue', {
     ...props.modelValue,
@@ -36,16 +22,12 @@ function updateField<K extends keyof TagFormValues>(field: K, value: TagFormValu
   })
 }
 
-function selectBackgroundColor(background: string, foreground: string) {
+function selectBackgroundColor(background: string) {
   emit('update:modelValue', {
     ...props.modelValue,
     bgColor: background,
-    textColor: foreground,
+    textColor: background ? tagTextColor : '',
   })
-}
-
-function cssToken(prefix: string, family: string, weight: number) {
-  return `var(--${prefix}-color-${family}-${weight})`
 }
 </script>
 
@@ -71,40 +53,25 @@ backoffice-modal-form-shell(
     strong(:class="fin.label") Cor
     dd-cluster(:class="fin.colors")
       button(
-        v-for="option in palette"
-        :key="option.family"
+        v-for="option in tagPalette"
+        :key="option.name"
         type="button"
-        :class="[fin.swatch, { [fin.swatchActive]: modelValue.bgColor === option.background }]"
+        :class="[fin.swatch, { [fin.swatchActive]: tagBackground(modelValue.bgColor) === option.background }]"
         :style="{ backgroundColor: option.background }"
-        @click="selectBackgroundColor(option.background, option.foreground)"
+        :aria-label="`Cor ${option.name}`"
+        :aria-pressed="tagBackground(modelValue.bgColor) === option.background"
+        @click="selectBackgroundColor(option.background)"
       )
       button(
         type="button"
         :class="[fin.swatch, fin.clearSwatch]"
-        @click="updateField('bgColor', '')"
+        @click="selectBackgroundColor('')"
       ) Limpar
 
   dd-stack(compact)
-    strong(:class="fin.label") Cor do texto
-    dd-cluster(:class="fin.colors")
-      button(
-        v-for="option in palette"
-        :key="option.family"
-        type="button"
-        :class="[fin.swatch, { [fin.swatchActive]: modelValue.textColor === option.foreground }]"
-        :style="{ backgroundColor: option.foreground }"
-        @click="updateField('textColor', option.foreground)"
-      )
-      button(
-        type="button"
-        :class="[fin.swatch, fin.clearSwatch]"
-        @click="updateField('textColor', '')"
-      ) Padrão
-
-  dd-stack(compact)
     strong(:class="fin.label") Pré-visualização
-    dd-badge(:color="modelValue.bgColor || defaultBackgroundColor")
-      span(:style="{ color: modelValue.textColor || defaultTextColor }") {{ modelValue.name || 'Nova tag' }}
+    dd-badge(:color="tagBackground(modelValue.bgColor)")
+      span(:style="{ color: tagTextColor }") {{ modelValue.name || 'Nova tag' }}
 
   dd-checkbox(
     :model-value="modelValue.isActive"
