@@ -2,14 +2,11 @@
 import { useReportsStore } from '~~/stores/useReportsStore'
 import { useUserPreferencesStore } from '~~/stores/useUserPreferencesStore'
 import {
-  endOfMonth,
   formatDateRangeLabel,
-  formatMonthLabel,
   getMonthDateRange,
   parseMonthKey,
   shiftMonth,
   startOfMonth,
-  toDateInput,
   toMonthKey,
 } from '~/utils/report-period'
 import type { DateRangeValue } from '~/utils/report-period'
@@ -33,9 +30,15 @@ const regimeOptions = [
   { label: 'Regime caixa', value: 'CASH' },
   { label: 'Regime competência', value: 'COMPETENCE' },
 ]
+const periodOptions = [
+  { label: 'Mensal', value: 'month' },
+  { label: 'Anual', value: 'year' },
+]
 
 const isPersisting = ref(false)
 const requestError = ref('')
+const classificationAlertVisible = ref(true)
+const dreRangeStorageKey = 'financee:dre:date-range'
 
 reportsStore.setView('dre')
 
@@ -53,17 +56,39 @@ const selectedRange = computed(() => ({
   start: reportsStore.filters.dateFrom || getMonthDateRange(getVisibleMonth()).start,
   end: reportsStore.filters.dateTo || getMonthDateRange(getVisibleMonth()).end,
 }))
+const periodMode = ref<'month' | 'year'>(
+  selectedRange.value.start.endsWith('-01-01')
+    && selectedRange.value.end === `${selectedRange.value.start.slice(0, 4)}-12-31`
+    ? 'year'
+    : 'month',
+)
 const periodLabel = computed(() => formatDateRangeLabel(selectedRange.value))
 const groups = computed(() => reportsStore.dre?.groups ?? [])
 const isEmpty = computed(() => !reportsStore.loading && !groups.value.length)
 
 await loadDre()
 
+onMounted(() => {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(dreRangeStorageKey) || 'null')
+    if (saved && isValidStoredRange(saved)) {
+      applyDateRange(saved)
+    }
+  } catch {
+    // Storage may be unavailable or contain an invalid value.
+  }
+})
+
 watch(() => [reportsStore.filters.dateFrom, reportsStore.filters.dateTo, reportsStore.filters.regime] as const, async (current, previous) => {
   if (current[0] === previous?.[0] && current[1] === previous?.[1] && current[2] === previous?.[2]) {
     return
   }
 
+  try {
+    sessionStorage.setItem(dreRangeStorageKey, JSON.stringify(selectedRange.value))
+  } catch {
+    // Reporting remains usable when browser storage is unavailable.
+  }
   await loadDre()
   void persistPreferences()
 })
@@ -142,12 +167,28 @@ function setRegime(value: unknown) {
   })
 }
 
-function goToPreviousMonth() {
-  setMonthRange(shiftMonth(getVisibleMonth(), -1))
+function movePeriod(amount: number) {
+  const month = getVisibleMonth()
+  if (periodMode.value === 'year') {
+    setYearRange(month.getUTCFullYear() + amount)
+    return
+  }
+  setMonthRange(shiftMonth(month, amount))
 }
 
-function goToNextMonth() {
-  setMonthRange(shiftMonth(getVisibleMonth(), 1))
+function setPeriodMode(value: unknown) {
+  if (value !== 'month' && value !== 'year') return
+  periodMode.value = value
+  if (value === 'year') {
+    setYearRange(getVisibleMonth().getUTCFullYear())
+  } else {
+    setMonthRange(getVisibleMonth())
+  }
+}
+
+function setYearRange(year: number) {
+  const yearKey = String(year).padStart(4, '0')
+  reportsStore.setFilters({ period: `${yearKey}-01`, dateFrom: `${yearKey}-01-01`, dateTo: `${yearKey}-12-31` })
 }
 
 function setMonthRange(month: Date) {
@@ -156,11 +197,28 @@ function setMonthRange(month: Date) {
 }
 
 function applyDateRange(range: DateRangeValue) {
+  periodMode.value = range.start.endsWith('-01-01') && range.end === `${range.start.slice(0, 4)}-12-31` ? 'year' : 'month'
   reportsStore.setFilters({ period: range.start.slice(0, 7), dateFrom: range.start, dateTo: range.end })
 }
 
+function isValidStoredRange(value: unknown): value is DateRangeValue {
+  if (!value || typeof value !== 'object' || !('start' in value) || !('end' in value)) return false
+  const { start, end } = value
+  const validDate = (date: unknown): date is string => {
+    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false
+    const parsed = new Date(`${date}T00:00:00.000Z`)
+    return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === date
+  }
+  return validDate(start) && validDate(end) && start <= end
+}
+
 function resetDateRange() {
-  setMonthRange(startOfMonth(new Date()))
+  const now = new Date()
+  if (periodMode.value === 'year') {
+    setYearRange(now.getUTCFullYear())
+  } else {
+    setMonthRange(startOfMonth(now))
+  }
 }
 
 function formatCurrency(value: number) {
@@ -183,20 +241,33 @@ dd-stack
       reporting-date-range-toolbar(
         :label="periodLabel"
         :model-value="selectedRange"
-        @previous="goToPreviousMonth"
-        @next="goToNextMonth"
+        @previous="movePeriod(-1)"
+        @next="movePeriod(1)"
         @confirm="applyDateRange"
         @reset="resetDateRange"
       )
         template(#end)
-          dd-select(
-            small
-            :model-value="reportsStore.filters.regime"
-            :options="regimeOptions"
-            placeholder="Selecione o regime"
-            no-message
-            @update:model-value="setRegime"
-          )
+          dd-cluster(end narrow)
+            dd-select(
+              id="dre-period-mode"
+              small
+              :model-value="periodMode"
+              :options="periodOptions"
+              aria-label="Visão do período"
+              placeholder="Selecione a visão"
+              no-message
+              @update:model-value="setPeriodMode"
+            )
+            dd-select(
+              id="dre-regime"
+              small
+              :model-value="reportsStore.filters.regime"
+              :options="regimeOptions"
+              aria-label="Regime"
+              placeholder="Selecione o regime"
+              no-message
+              @update:model-value="setRegime"
+            )
 
       dd-grid(:class="fin.summaryGrid")
         button(
@@ -212,9 +283,8 @@ dd-stack
             ) {{ formatCurrency(card.value) }}
             span(:class="fin.summaryDescription") {{ card.description }}
 
-      dd-alert(info)
-        strong Classificação residual visível
-        p Tudo o que estiver sem grupo DRE, ou sem categoria, aparece em "Não classificado". Transferências ficam fora do DRE por não comporem resultado.
+      dd-alert(v-model="classificationAlertVisible" info title="Classificação residual visível")
+        | Tudo o que estiver sem grupo DRE, ou sem categoria, aparece em "Não classificado". Transferências ficam fora do DRE por não comporem resultado.
 
       dd-alert(
         v-if="requestError"
@@ -229,10 +299,11 @@ dd-stack
         message="Ainda não há lançamentos suficientes neste período para montar o DRE."
       )
 
-      dd-accordion-group(v-else)
+      dd-accordion-group(v-else :class="fin.accordionGroup")
         dd-accordion(
           v-for="group in groups"
           :key="group.key"
+          :class="fin.accordionItem"
           :title="`${group.label} · ${formatCurrency(group.amount)}`"
         )
           dd-stack(compact)
@@ -249,6 +320,15 @@ dd-stack
 </template>
 
 <style module="fin">
+/* Workaround for Daredash issue #68: the group omits the border width. */
+.accordionGroup {
+  border-width: v('accordion.border-width');
+}
+
+.accordionGroup > .accordionItem:not(:last-child) {
+  border-block-end-width: v('accordion.border-width');
+}
+
 .summaryGrid {
   --dd-grid-column-min-width: 16rem;
   --dd-grid-gap: v('space.md');

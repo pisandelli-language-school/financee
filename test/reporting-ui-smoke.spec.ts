@@ -109,8 +109,10 @@ vi.mock('~~/stores/useUserPreferencesStore', () => ({
 const globalStubs = {
   'reporting-date-range-toolbar': {
     props: ['label'],
-    template: '<div>{{ label }}<slot name="start" /><slot name="end" /></div>',
+    emits: ['previous', 'next', 'confirm', 'reset'],
+    template: '<div>{{ label }}<button class="previous" @click="$emit(\'previous\')">Anterior</button><button class="next" @click="$emit(\'next\')">Próximo</button><slot name="start" /><slot name="end" /></div>',
   },
+  'reporting-export-actions': { props: ['dateFrom', 'dateTo', 'regime'], template: '<div />' },
   'backoffice-page-header': {
     props: ['title', 'description'],
     template: '<header><h1>{{ title }}</h1><p>{{ description }}</p><slot /></header>',
@@ -123,7 +125,11 @@ const globalStubs = {
   'dd-card': { template: '<section><slot /></section>' },
   'dd-cluster': { template: '<div><slot /></div>' },
   'dd-grid': { template: '<div><slot /></div>' },
-  'dd-alert': { template: '<div><slot /></div>' },
+  'dd-alert': {
+    props: { modelValue: { default: true }, title: String },
+    emits: ['update:modelValue'],
+    template: '<div v-if="modelValue"><strong>{{ title }}</strong><slot /><button v-if="title === \'Classificação residual visível\'" @click="$emit(\'update:modelValue\', false)">Fechar</button></div>',
+  },
   'dd-badge': { template: '<span><slot /></span>' },
   'dd-accordion-group': { template: '<div><slot /></div>' },
   'dd-accordion': {
@@ -163,6 +169,7 @@ async function mountPage(component: unknown) {
 
 describe('report pages smoke', () => {
   beforeEach(() => {
+    sessionStorage.clear()
     reportsStore = createReportsStore()
     preferencesStore = createPreferencesStore()
     fetchCashFlow.mockClear()
@@ -196,5 +203,51 @@ describe('report pages smoke', () => {
       dateFrom: '2026-07-01',
       dateTo: '2026-07-31',
     })
+  })
+
+  it('navigates annual DRE periods and returns to monthly mode', async () => {
+    const wrapper = await mountPage(DrePage)
+    await wrapper.findAll('select')[0]!.setValue('year')
+    await flushPromises()
+    expect(fetchDre).toHaveBeenLastCalledWith({ dateFrom: '2026-01-01', dateTo: '2026-12-31' })
+    expect(wrapper.findComponent(globalStubs['reporting-export-actions']).props()).toMatchObject({ dateFrom: '2026-01-01', dateTo: '2026-12-31', regime: 'COMPETENCE' })
+
+    await wrapper.find('.previous').trigger('click')
+    await flushPromises()
+    expect(fetchDre).toHaveBeenLastCalledWith({ dateFrom: '2025-01-01', dateTo: '2025-12-31' })
+    await wrapper.findAll('select')[1]!.setValue('CASH')
+    await flushPromises()
+    expect(reportsStore.filters.regime).toBe('CASH')
+    expect(fetchDre).toHaveBeenLastCalledWith({ dateFrom: '2025-01-01', dateTo: '2025-12-31' })
+
+    await wrapper.findAll('select')[0]!.setValue('month')
+    await flushPromises()
+    expect(fetchDre).toHaveBeenLastCalledWith({ dateFrom: '2025-01-01', dateTo: '2025-01-31' })
+    await wrapper.find('.next').trigger('click')
+    await flushPromises()
+    expect(fetchDre).toHaveBeenLastCalledWith({ dateFrom: '2025-02-01', dateTo: '2025-02-28' })
+  })
+
+  it('dismisses the DRE classification notice', async () => {
+    const wrapper = await mountPage(DrePage)
+    expect(wrapper.text()).toContain('Classificação residual visível')
+    await wrapper.findAll('button').find(button => button.text() === 'Fechar')!.trigger('click')
+    expect(wrapper.text()).not.toContain('Classificação residual visível')
+  })
+
+  it('restores the selected annual range after a page reload', async () => {
+    const first = await mountPage(DrePage)
+    await first.findAll('select')[0]!.setValue('year')
+    await first.find('.previous').trigger('click')
+    await flushPromises()
+    first.unmount()
+
+    reportsStore = createReportsStore()
+    fetchDre.mockClear()
+    const reloaded = await mountPage(DrePage)
+    expect((reloaded.findAll('select')[0]!.element as HTMLSelectElement).value).toBe('year')
+    expect(fetchDre).toHaveBeenLastCalledWith({ dateFrom: '2025-01-01', dateTo: '2025-12-31' })
+    expect(reloaded.text()).toContain('Operacional')
+    expect(reloaded.findComponent(globalStubs['reporting-export-actions']).props()).toMatchObject({ dateFrom: '2025-01-01', dateTo: '2025-12-31' })
   })
 })

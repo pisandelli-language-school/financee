@@ -103,4 +103,20 @@ describe('dre reporting', () => {
 
     expect(() => parseReportingFilters(event)).toThrowError('A data inicial deve ser menor ou igual à data final.')
   })
+
+  it.each([
+    ['CASH', 'paymentDate', ['PAID']],
+    ['COMPETENCE', 'competenceDate', ['OPEN', 'PAID']],
+  ] as const)('uses the full annual range for %s', async (regime, dateField, statuses) => {
+    prisma.financialEntry.findMany.mockResolvedValue([])
+    const report = await generateDre({ regime, dateFrom: '2024-01-01', dateTo: '2024-12-31' })
+
+    expect(prisma.financialEntry.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: expect.objectContaining({
+        status: { in: statuses },
+        [dateField]: { gte: new Date('2024-01-01T00:00:00.000Z'), lte: new Date('2024-12-31T23:59:59.999Z') },
+      }),
+    }))
+    expect(report).toMatchObject({ regime, dateFrom: '2024-01-01', dateTo: '2024-12-31' })
+  })
 })
