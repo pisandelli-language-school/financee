@@ -37,8 +37,20 @@ const theme = useCookie<'light' | 'darker'>('financee-theme', {
 const notificationPollHandle = ref<number | null>(null)
 const notificationsReadyForToast = ref(false)
 const seenUnreadNotificationIds = ref<Set<string>>(new Set())
+const invalidTestSession = ref(false)
+let testModeVersion: string | null = null
 
-const userName = computed(() => user.value?.email?.split('@')[0] ?? 'Perfil')
+function reloadOnTestModeChange() {
+  if (localStorage.getItem('financee:test-mode') !== testModeVersion) window.location.reload()
+}
+
+onMounted(() => {
+  testModeVersion = localStorage.getItem('financee:test-mode')
+  window.addEventListener('storage', reloadOnTestModeChange)
+  window.addEventListener('focus', reloadOnTestModeChange)
+})
+
+const userName = computed(() => currentAuth.value?.user.name ?? user.value?.email?.split('@')[0] ?? 'Perfil')
 const menuScopeKey = computed(() => route.path.split('/')[1] || 'home')
 const canViewNotifications = computed(() => currentAuth.value?.permissions.includes('notificacoes.view') ?? false)
 const isDarkerTheme = computed({
@@ -108,9 +120,15 @@ watch(canViewNotifications, async (value) => {
 
 onBeforeUnmount(() => {
   stopNotificationPolling()
+  window.removeEventListener('storage', reloadOnTestModeChange)
+  window.removeEventListener('focus', reloadOnTestModeChange)
 })
 
 async function handleSignOut() {
+  if (currentAuth.value?.testSession || invalidTestSession.value) {
+    await $fetch('/api/auth/test-session/end', { method: 'POST' })
+    localStorage.removeItem('financee:test-mode')
+  }
   AuthCache.invalidateAll()
   resetNotificationPollingState()
   preferencesStore.hydrate(null)
@@ -118,6 +136,16 @@ async function handleSignOut() {
   await supabase.auth.signOut()
   currentAuth.value = null
   await navigateTo('/')
+}
+
+async function endTestSession() {
+  try {
+    await $fetch('/api/auth/test-session/end', { method: 'POST' })
+    localStorage.removeItem('financee:test-mode')
+    window.location.assign('/configuracoes/usuarios')
+  } catch {
+    showToast('Não foi possível encerrar o modo de teste.', { title: 'Modo de teste', type: 'error' })
+  }
 }
 
 function clearCurrentAuthState() {
@@ -149,6 +177,11 @@ async function syncCurrentAuth() {
 
     const statusCode = getStatusCode(error)
     const errorCode = getErrorCode(error)
+
+    if (errorCode === 'TEST_SESSION_INVALID') {
+      invalidTestSession.value = true
+      return
+    }
 
     if (statusCode === 401) {
       await supabase.auth.signOut()
@@ -192,6 +225,10 @@ function getErrorCode(error: unknown) {
   }
 
   const data = error.data
+
+  if (data && typeof data === 'object' && 'data' in data && data.data && typeof data.data === 'object' && 'code' in data.data && typeof data.data.code === 'string') {
+    return data.data.code
+  }
 
   if (!data || typeof data !== 'object' || !('code' in data) || typeof data.code !== 'string') {
     return ''
@@ -300,12 +337,18 @@ dd-layout(
   AppTopbar(
     :user-name="userName"
     :avatar-url="currentAuth?.user.avatarUrl"
-    role-label="Administrador"
+    :role-label="currentAuth?.user.internalRoleName ?? ''"
     :can-view-notifications="canViewNotifications"
     :is-darker-theme="isDarkerTheme"
     @sign-out="handleSignOut"
     @update:is-darker-theme="isDarkerTheme = $event"
   )
+
+  dd-alert(v-if="currentAuth?.testSession || invalidTestSession" warning :closable="false" title="Modo de teste")
+    dd-cluster(between)
+      span(v-if="currentAuth?.testSession") {{ currentAuth.testSession.profileName }} — alterações bloqueadas.
+      span(v-else) A sessão de teste expirou ou não está mais disponível.
+      dd-button(outline small @click="endTestSession") Voltar para minha conta
 
   div(data-body :class="fin.body")
     AppSidebarShell(

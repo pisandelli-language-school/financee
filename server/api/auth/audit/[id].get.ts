@@ -2,7 +2,7 @@ import { prisma } from '~~/server/utils/prisma'
 import { requirePermission } from '~~/server/utils/auth'
 
 export default defineEventHandler(async (event) => {
-  await requirePermission(event, 'auditoria.view')
+  const { current } = await requirePermission(event, 'auditoria.view')
 
   const id = getRouterParam(event, 'id')
 
@@ -17,7 +17,7 @@ export default defineEventHandler(async (event) => {
     where: { id },
   })
 
-  if (!auditLog) {
+  if (!auditLog || (auditLog.entityType === 'TestProfile' && (current.user.internalRoleName !== 'Admin' || current.testSession))) {
     throw createError({
       statusCode: 404,
       message: 'Registro de auditoria não encontrado.',

@@ -6,6 +6,7 @@ import { evaluateWorkspaceAccess, resolveWorkspaceIdentity } from '~~/server/uti
 import { getGoogleWorkspaceUser } from '~~/server/utils/google'
 import { prisma } from '~~/server/utils/prisma'
 import { ensureRbacSeeded } from '~~/server/utils/rbac'
+import { createHash } from 'node:crypto'
 
 interface AuthenticatedSessionUser {
   id: string
@@ -229,7 +230,60 @@ export async function resolveAuthenticatedFinanceeUser(event: H3Event) {
 }
 
 export async function requireFinanceeUser(event: H3Event) {
-  return await resolveAuthenticatedFinanceeUser(event)
+  const token = getCookie(event, 'financee-test-session')
+  let resolved: Awaited<ReturnType<typeof resolveAuthenticatedFinanceeUser>>
+  try {
+    resolved = token ? await resolveTestSessionActor(event) : await resolveAuthenticatedFinanceeUser(event)
+  } catch (error) {
+    if (token && isErrorWithStatusCode(error) && error.statusCode === 403) {
+      accessDenied('A sessão de teste não está mais disponível. Encerre o modo de teste.', 'TEST_SESSION_INVALID')
+    }
+    throw error
+  }
+  if (!token) return resolved
+
+  const session = await prisma.testSession.findUnique({
+    where: { tokenHash: createHash('sha256').update(token).digest('hex') },
+  })
+  if (!session || session.actorId !== resolved.user.id || session.endedAt || session.expiresAt <= new Date() || resolved.user.internalRole?.name !== 'Admin') {
+    accessDenied('A sessão de teste é inválida ou expirou. Encerre o modo de teste.', 'TEST_SESSION_INVALID')
+  }
+  const profile = await prisma.testProfile.findUnique({
+    where: { id: session.profileId },
+    include: { role: { include: { permissions: { include: { permission: true } } } } },
+  })
+  if (!profile || !profile.isActive) {
+    accessDenied('O perfil de teste está inativo. Encerre o modo de teste.', 'TEST_SESSION_INVALID')
+  }
+  const user: UserWithPermissions = {
+    ...resolved.user,
+    id: profile.id,
+    name: profile.name,
+    email: '',
+    avatarUrl: null,
+    googleWorkspaceRole: 'STAFF',
+    isWorkspaceAdmin: false,
+    internalRoleId: profile.roleId,
+    internalRole: profile.role,
+    preferences: null,
+  }
+  return { ...resolved, user, current: { ...toCurrentAuthPayload(user), testSession: { profileName: profile.name } } }
+}
+
+async function resolveTestSessionActor(event: H3Event) {
+  const sessionUser = await requireSupabaseUser(event)
+  let identity: ReturnType<typeof resolveWorkspaceIdentity>
+  try {
+    identity = resolveWorkspaceIdentity(await getGoogleWorkspaceUser(sessionUser.email))
+  } catch (error) {
+    throw createError({ statusCode: 403, message: 'Não foi possível validar o usuário no Google Workspace.', cause: error })
+  }
+  if (!evaluateWorkspaceAccess(identity).allowed) accessDenied('Acesso ao Workspace negado.', 'WORKSPACE_ACCESS_DENIED')
+  const user = await prisma.user.findUnique({ where: { email: identity.email }, include: authInclude })
+  if (!user || user.deletedAt || !user.isActive || !user.internalRole) {
+    accessDenied('O administrador não está ativo.', 'USER_INACTIVE')
+  }
+  return { sessionUser, user, current: toCurrentAuthPayload(user) }
 }
 
 export async function requirePermission(event: H3Event, permissionKey: string) {

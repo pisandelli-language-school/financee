@@ -3,7 +3,7 @@ import { requirePermission } from '~~/server/utils/auth'
 import { normalizeString, parsePage, parsePageSize } from '~~/server/utils/auth-admin'
 
 export default defineEventHandler(async (event) => {
-  await requirePermission(event, 'auditoria.view')
+  const { current } = await requirePermission(event, 'auditoria.view')
 
   const query = getQuery(event)
   const search = normalizeString(query.search).toLowerCase()
@@ -16,6 +16,7 @@ export default defineEventHandler(async (event) => {
   const createdAt = buildCreatedAtFilter(dateFrom, dateTo)
 
   const where = {
+    ...(current.user.internalRoleName !== 'Admin' || current.testSession ? { entityType: { not: 'TestProfile' } } : {}),
     ...(createdAt ? { createdAt } : {}),
     ...(severity
       ? {

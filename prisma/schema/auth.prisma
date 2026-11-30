@@ -44,8 +44,31 @@ model Role {
   isSystem    Boolean          @default(false)
   permissions RolePermission[]
   users       User[]
+  testProfiles TestProfile[]
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
+}
+
+model TestProfile {
+  id        String   @id @default(cuid())
+  name      String
+  roleId    String
+  role      Role     @relation(fields: [roleId], references: [id])
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model TestSession {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  actorId   String
+  profileId String
+  expiresAt DateTime
+  endedAt   DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([actorId])
 }
 
 model Permission {

@@ -94,6 +94,16 @@ describe('notifications api handlers', () => {
     })
   })
 
+  it('does not run notification maintenance in a test session', async () => {
+    requirePermission.mockResolvedValue({ user: { id: 'test-profile' }, current: { testSession: { profileName: 'Teste' } } })
+    vi.mocked(getQuery).mockReturnValue({})
+    listNotifications.mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 50 })
+    const handler = (await import('~~/server/api/notifications.get')).default
+    await handler({})
+    expect(archiveExpiredNotifications).not.toHaveBeenCalled()
+    expect(syncNotificationAutomations).not.toHaveBeenCalled()
+  })
+
   it('returns unread count after archive/sync maintenance', async () => {
     countUnreadNotifications.mockResolvedValue(3)
 

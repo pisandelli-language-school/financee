@@ -1,13 +1,27 @@
 <script setup lang="ts">
 import { AuthRolesModule } from '~/api/auth'
 import type { AppTableColumn } from '~/types/backoffice'
-import type { AuthUserRecord, UserAccessFormValues } from '~/types/auth'
+import type { AuthUserRecord, CurrentAuthPayload, UserAccessFormValues } from '~/types/auth'
 import { useAuthUsersStore } from '~~/stores/useAuthUsersStore'
 
 const { getBreadcrumb, getSectionMeta } = useBackofficeSections()
 const usersStore = useAuthUsersStore()
 const { getErrorMessage } = useBackofficeApiFeedback()
 const { showToast } = useToaster()
+const currentAuth = useState<CurrentAuthPayload | null>('auth:current-user', () => null)
+const isAdmin = computed(() => currentAuth.value?.user.internalRoleName === 'Admin' && !currentAuth.value?.testSession)
+interface TestProfile { id: string, name: string, roleId: string, isActive: boolean, role: { name: string } }
+const testProfiles = ref<TestProfile[]>([])
+const testModalOpen = ref(false)
+const testSaving = ref(false)
+const testError = ref('')
+const testForm = ref({ id: '', name: '', roleId: '', isActive: true })
+const testColumns: AppTableColumn[] = [
+  { key: 'name', title: 'Perfil de teste' },
+  { key: 'role', title: 'Papel interno' },
+  { key: 'status', title: 'Status' },
+  { key: 'actions', title: 'Ações', align: 'right' },
+]
 
 const meta = getSectionMeta('usuarios')
 const requestError = ref('')
@@ -46,6 +60,46 @@ watch(() => [
 onMounted(() => {
   void fetchRoleOptions()
 })
+
+watch(isAdmin, async (allowed) => {
+  if (allowed && import.meta.client) await loadTestProfiles()
+  else testProfiles.value = []
+}, { immediate: true })
+
+async function loadTestProfiles() {
+  try { testProfiles.value = await $fetch<TestProfile[]>('/api/auth/test-profiles') }
+  catch (error) { testError.value = getErrorMessage(error, 'Não foi possível carregar os perfis de teste.') }
+}
+
+function editTestProfile(profile?: TestProfile) {
+  testForm.value = profile
+    ? { id: profile.id, name: profile.name, roleId: profile.roleId, isActive: profile.isActive }
+    : { id: '', name: '', roleId: '', isActive: true }
+  testError.value = ''
+  testModalOpen.value = true
+}
+
+async function saveTestProfile() {
+  testSaving.value = true
+  testError.value = ''
+  try {
+    const { id, ...body } = testForm.value
+    if (id) await $fetch(`/api/auth/test-profiles/${id}`, { method: 'PATCH', body })
+    else await $fetch('/api/auth/test-profiles', { method: 'POST', body })
+    testModalOpen.value = false
+    await loadTestProfiles()
+  } catch (error) { testError.value = getErrorMessage(error, 'Não foi possível salvar o perfil de teste.') }
+  finally { testSaving.value = false }
+}
+
+async function startTest(profile: TestProfile) {
+  testError.value = ''
+  try {
+    await $fetch('/api/auth/test-session/start', { method: 'POST', body: { profileId: profile.id } })
+    localStorage.setItem('financee:test-mode', crypto.randomUUID())
+    window.location.assign('/dashboard/financeiro')
+  } catch (error) { testError.value = getErrorMessage(error, 'Não foi possível iniciar o teste.') }
+}
 
 const handleSearch = useDebounceFn((value: string) => {
   usersStore.setFilters({
@@ -177,4 +231,25 @@ dd-stack
     @update:model-value="form = $event"
     @save="handleSave"
   )
+
+  template(v-if="isAdmin")
+    h2 Perfis de teste
+    p Visíveis somente para administradores. As alterações ficam bloqueadas durante o teste.
+    dd-alert(v-if="testError && !testModalOpen" danger :closable="false") {{ testError }}
+    backoffice-list-panel(:columns="testColumns" :data="testProfiles" :loading="false" :page="1" :total="testProfiles.length" :page-size="testProfiles.length || 50")
+      template(#toolbar)
+        dd-button(primary icon="lucide:plus" @click="editTestProfile()") Novo perfil de teste
+      template(#cell-role="{ row }")
+        span {{ row.role.name }}
+      template(#cell-status="{ row }")
+        dd-badge(:color="row.isActive ? 'success' : 'danger'") {{ row.isActive ? 'Ativo' : 'Inativo' }}
+      template(#cell-actions="{ row }")
+        dd-cluster(end)
+          dd-button(outline small :disabled="!row.isActive" @click="startTest(row)") Acessar como
+          dd-button(ghost small @click="editTestProfile(row)") Editar
+
+    backoffice-modal-form-shell(:open="testModalOpen" title="Perfil de teste" :loading="testSaving" :error-message="testError" @update:open="testModalOpen = $event" @submit="saveTestProfile")
+      dd-input(v-model="testForm.name" label="Nome" required)
+      dd-select(v-model="testForm.roleId" label="Papel interno" :options="roleOptions" required)
+      dd-checkbox(v-model="testForm.isActive") Perfil ativo
 </template>

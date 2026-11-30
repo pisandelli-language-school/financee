@@ -3,9 +3,11 @@ import { archiveExpiredNotifications, countUnreadNotifications } from '~~/server
 import { syncNotificationAutomations } from '~~/server/utils/notifications-automation'
 
 export default defineEventHandler(async (event) => {
-  const { user } = await requirePermission(event, 'notificacoes.view')
-  await archiveExpiredNotifications()
-  await syncNotificationAutomations()
+  const { user, current } = await requirePermission(event, 'notificacoes.view')
+  if (!current?.testSession) {
+    await archiveExpiredNotifications()
+    await syncNotificationAutomations()
+  }
 
   return {
     unreadCount: await countUnreadNotifications(user.id),

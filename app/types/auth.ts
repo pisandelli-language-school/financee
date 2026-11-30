@@ -61,6 +61,7 @@ export interface CurrentUserProfile {
 export interface CurrentAuthPayload {
   user: CurrentUserProfile
   permissions: string[]
+  testSession?: { profileName: string } | null
 }
 
 export interface UserPreferencesRecord {
