@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import {
   contractStatusOptions,
+  contractBillingModelOptions,
   type ContractHistoryRecord,
   type ContractStatus,
 } from '~/types/contracts'
 
-defineProps<{
+const props = defineProps<{
   open: boolean
   title: string
   items: ContractHistoryRecord[]
@@ -23,6 +24,19 @@ const dateFormatter = new Intl.DateTimeFormat('pt-BR', {
   year: 'numeric',
   timeZone: 'UTC',
 })
+
+const currencyFormatter = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+
+const chainTotal = computed(() => props.items.reduce((total, item) => total + item.finalAmount, 0))
+
+function formatDifference(value: number) {
+  const sign = value > 0 ? '+' : value < 0 ? '−' : ''
+  return `${sign}${currencyFormatter.format(Math.abs(value))}`
+}
+
+function getBillingLabel(model: ContractHistoryRecord['billingModel']) {
+  return contractBillingModelOptions.find(option => option.value === model)?.label ?? model
+}
 
 function getRelationLabel(relation: ContractHistoryRecord['relation']) {
   if (relation === 'PREVIOUS') {
@@ -90,6 +104,8 @@ dd-modal(
     dd-loading(v-if="loading") Carregando histórico...
 
     dd-stack(v-else compact)
+      p Soma dos valores finais dos contratos da cadeia: #[strong {{ currencyFormatter.format(chainTotal) }}]
+      p(:class="fin.meta") Soma dos valores contratados, sem representar pagamentos ou receita recebida.
       dd-stack(compact)
         template(v-for="(item, index) in items" :key="item.id")
           dd-card(flat :class="fin.timelineCard")
@@ -104,6 +120,9 @@ dd-modal(
                 dd-cluster(compact)
                   dd-badge(outline) {{ getRelationLabel(item.relation) }}
                   dd-badge(v-bind="getStatusBadgeAttrs(item.status)") {{ getStatusLabel(item.status) }}
+              span Valor final: #[strong {{ currencyFormatter.format(item.finalAmount) }}] · Cobrança: {{ getBillingLabel(item.billingModel) }} · Carga horária: {{ item.totalHours == null ? 'Não informada' : `${item.totalHours} h` }}
+              span(v-if="index > 0" :class="fin.meta")
+                | Renovação de {{ items[index - 1]?.title }} · Variação do valor final: {{ formatDifference(item.finalAmount - (items[index - 1]?.finalAmount ?? 0)) }}
               dd-cluster(end)
                 dd-button(
                   outline
