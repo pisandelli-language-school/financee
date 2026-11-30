@@ -33,6 +33,7 @@ describe('contracts reporting', () => {
       {
         id: 'contract_1',
         title: 'Contrato VIP',
+        clientId: 'client_1',
         status: 'ACTIVE',
         startDate: new Date('2026-07-01T00:00:00.000Z'),
         expectedEndDate: new Date('2026-12-31T00:00:00.000Z'),
@@ -45,6 +46,7 @@ describe('contracts reporting', () => {
       {
         id: 'contract_2',
         title: 'Contrato Renovado',
+        clientId: 'client_2',
         status: 'RENEWED',
         startDate: new Date('2026-01-01T00:00:00.000Z'),
         expectedEndDate: new Date('2026-06-30T00:00:00.000Z'),
@@ -57,6 +59,7 @@ describe('contracts reporting', () => {
       {
         id: 'contract_3',
         title: 'Contrato Trancado',
+        clientId: 'client_3',
         status: 'LOCKED',
         startDate: new Date('2026-05-01T00:00:00.000Z'),
         expectedEndDate: null,
@@ -77,6 +80,7 @@ describe('contracts reporting', () => {
       {
         id: 'contract_1',
         title: 'Contrato VIP',
+        clientId: 'client_1',
         clientName: 'Pedro Pisandelli',
         status: 'ACTIVE',
         startDate: '2026-07-01',
@@ -89,6 +93,7 @@ describe('contracts reporting', () => {
       {
         id: 'contract_2',
         title: 'Contrato Renovado',
+        clientId: 'client_2',
         clientName: 'Hatus Rodrigues',
         status: 'RENEWED',
         startDate: '2026-01-01',
@@ -101,6 +106,7 @@ describe('contracts reporting', () => {
       {
         id: 'contract_3',
         title: 'Contrato Trancado',
+        clientId: 'client_3',
         clientName: 'Jéssika Basílio',
         status: 'LOCKED',
         startDate: '2026-05-01',

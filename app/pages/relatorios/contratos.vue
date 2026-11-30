@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { AppTableColumn } from '~/types/backoffice'
+import type { AppTableColumn, ContactRecord } from '~/types/backoffice'
+import { ContactModule } from '~/api/backoffice'
 import { contractStatusOptions } from '~/types/contracts'
 import type { ContractStatus } from '~/types/contracts'
 import { getContractStatusBadgeAttrs } from '~/utils/contract-status'
@@ -21,6 +22,14 @@ import type { DateRangeValue } from '~/utils/report-period'
 const reportsStore = useReportsStore()
 const preferencesStore = useUserPreferencesStore()
 const { showToast } = useToaster()
+const { getErrorMessage } = useBackofficeApiFeedback()
+const currentAuth = useState('auth:current-user', () => null as null | { permissions: string[] })
+const canViewContacts = computed(() => currentAuth.value?.permissions?.includes('contatos.view') ?? false)
+const contactOpen = ref(false)
+const contactLoading = ref(false)
+const contactError = ref('')
+const selectedContact = ref<ContactRecord | null>(null)
+let contactRequest = 0
 const finCurrency = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
   currency: 'BRL',
@@ -194,6 +203,23 @@ function formatDate(value: string | null) {
 function getStatusLabel(status: ContractStatus) {
   return statusLabelMap.get(status) ?? status
 }
+
+async function openContact(id: string) {
+  const request = ++contactRequest
+  contactOpen.value = true
+  contactLoading.value = true
+  contactError.value = ''
+  selectedContact.value = null
+
+  try {
+    const contact = await ContactModule.get!(id)
+    if (request === contactRequest) selectedContact.value = contact
+  } catch (error) {
+    if (request === contactRequest) contactError.value = getErrorMessage(error, 'Não foi possível carregar os dados do cliente.')
+  } finally {
+    if (request === contactRequest) contactLoading.value = false
+  }
+}
 </script>
 
 <template lang="pug">
@@ -243,6 +269,10 @@ dd-stack
             strong {{ row.title }}
             span(v-if="row.renewalOfTitle" :class="fin.supportText") Renovação de {{ row.renewalOfTitle }}
 
+        template(#cell-clientName="{ row }")
+          button(v-if="canViewContacts" type="button" :class="fin.clientLink" @click="openContact(row.clientId)") {{ row.clientName }}
+          span(v-else) {{ row.clientName }}
+
         template(#cell-status="{ row }")
           dd-badge(v-bind="getContractStatusBadgeAttrs(row.status)") {{ getStatusLabel(row.status) }}
 
@@ -264,9 +294,28 @@ dd-stack
         title="Nenhum dado encontrado"
         message="Não há contratos que cruzem o período selecionado."
       )
+
+  backoffice-contact-details-modal(
+    :open="contactOpen"
+    :contact="selectedContact"
+    :loading="contactLoading"
+    :error-message="contactError"
+    @update:open="contactOpen = $event"
+  )
 </template>
 
 <style module="fin">
+.clientLink {
+  background: none;
+  border: 0;
+  color: v('color.primary');
+  cursor: pointer;
+  font: inherit;
+  padding: 0;
+  text-align: start;
+  text-decoration: underline;
+}
+
 /* Daredash issue #69: sortable headers do not respect column alignment. */
 :global([data-contract-report-table] th:nth-child(3) > button) {
   justify-content: center;

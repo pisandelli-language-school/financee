@@ -613,6 +613,7 @@ export async function generateContractsReport(filters: ReportingDateRangeFilters
     select: {
       id: true,
       title: true,
+      clientId: true,
       status: true,
       startDate: true,
       expectedEndDate: true,
@@ -647,6 +648,7 @@ export async function generateContractsReport(filters: ReportingDateRangeFilters
   const normalizedItems = items.map(item => ({
     id: item.id,
     title: item.title,
+    clientId: item.clientId,
     clientName: item.client.name,
     status: item.status,
     startDate: formatDateOnly(item.startDate),
