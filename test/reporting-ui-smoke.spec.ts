@@ -107,6 +107,10 @@ vi.mock('~~/stores/useUserPreferencesStore', () => ({
 }))
 
 const globalStubs = {
+  'reporting-date-range-toolbar': {
+    props: ['label'],
+    template: '<div>{{ label }}<slot name="start" /><slot name="end" /></div>',
+  },
   'backoffice-page-header': {
     props: ['title', 'description'],
     template: '<header><h1>{{ title }}</h1><p>{{ description }}</p><slot /></header>',

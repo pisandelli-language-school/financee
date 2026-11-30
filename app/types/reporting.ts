@@ -1,4 +1,4 @@
-import type { DashboardView, ReportRegime } from './auth'
+import type { ReportRegime } from './auth'
 import type { ContractStatus } from './contracts'
 
 export type ReportsView = 'fluxo-caixa' | 'dre' | 'inadimplencia' | 'contratos'
@@ -196,5 +196,3 @@ export interface ContractsReport {
     drafts: number
   }
 }
-
-export type { DashboardView, ReportRegime }

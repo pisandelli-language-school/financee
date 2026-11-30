@@ -1,12 +1,11 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { ReportingModule } from '~/api/reporting'
+import type { DashboardView, ReportRegime } from '~/types/auth'
 import type {
   DashboardFilters,
-  DashboardView,
   FinancialDashboardData,
   OperationalDashboardData,
-  ReportRegime,
   ReportingDateRangeFilters,
 } from '~/types/reporting'
 

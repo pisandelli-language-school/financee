@@ -1117,6 +1117,7 @@ dd-stack
 
 .searchField {
   min-inline-size: 0;
+  max-inline-size: 18rem;
 }
 
 .filterPopover {

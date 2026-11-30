@@ -1,3 +1,4 @@
+import type { ReportRegime } from '~~/app/types/auth'
 import type {
   CashFlowReport,
   ContractsReport,
@@ -11,7 +12,6 @@ import type {
   OperationalDashboardData,
   ReportingDateRangeFilters,
   ReportingFilters,
-  ReportRegime,
 } from '~~/app/types/reporting'
 import { prisma } from '~~/server/utils/prisma'
 import {

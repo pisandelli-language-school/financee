@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { ReportingModule } from '~/api/reporting'
+import type { ReportRegime } from '~/types/auth'
 import type {
   CashFlowReport,
   ContractsReport,
@@ -8,7 +9,6 @@ import type {
   DreReport,
   ReportFilters,
   ReportsView,
-  ReportRegime,
 } from '~/types/reporting'
 
 const defaultFilters = (): ReportFilters => ({
