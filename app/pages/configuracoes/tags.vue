@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { AppTableColumn, TagFormValues, TagRecord } from '~/types/backoffice'
+import { tagBackground, tagTextColor } from '~/utils/tagColors'
 import { useTagsStore } from '~~/stores/useTagsStore'
 
 const store = useTagsStore()
@@ -131,8 +132,8 @@ dd-stack
       dd-button(small primary icon="lucide:plus" @click="openCreateModal") Nova tag
 
     template(#cell-tag="{ row }")
-      dd-badge(:color="row.bgColor || '#F1F5F9'")
-        span(:style="{ color: row.textColor || '#151A30' }") {{ row.name }}
+      dd-badge(:color="tagBackground(row.bgColor)")
+        span(:style="{ color: tagTextColor }") {{ row.name }}
 
     template(#cell-status="{ row }")
       dd-badge(:success="row.isActive" :warning="!row.isActive") {{ row.isActive ? 'Ativa' : 'Inativa' }}
