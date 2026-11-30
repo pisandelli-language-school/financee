@@ -135,9 +135,16 @@ dd-card
 
 <style module="fin">
 .toolbar {
-  align-items: flex-start;
+  align-items: center;
   flex-wrap: wrap;
   gap: v('space.sm');
+}
+
+/* Replace the structural selector when Daredash exposes a root hook: https://github.com/pisandelli/daredash/issues/70 */
+.toolbar > :has(> input[type="search"]) {
+  flex: 0 1 20rem;
+  inline-size: min(20rem, 100%);
+  margin-inline-end: auto;
 }
 
 /* TODO: Workaround for a Daredash input bug. Remove when fixed. */
