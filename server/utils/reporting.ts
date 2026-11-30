@@ -292,6 +292,7 @@ export async function generateDelinquencyReport(filters: DelinquencyFilters): Pr
       account: {
         select: {
           name: true,
+          institution: { select: { name: true, logoKey: true } },
         },
       },
     },
@@ -311,6 +312,8 @@ export async function generateDelinquencyReport(filters: DelinquencyFilters): Pr
       amount: Number(item.amount),
       contactName: item.contact?.name ?? null,
       accountName: item.account.name,
+      accountInstitutionName: item.account.institution?.name ?? null,
+      accountInstitutionLogoKey: item.account.institution?.logoKey ?? null,
       effectiveDueDate,
       scheduledDueDate: formatDateOnly(item.scheduledDueDate),
       overdueDays,

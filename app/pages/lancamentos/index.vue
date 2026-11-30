@@ -2,7 +2,6 @@
 import { AccountModule, CategoryModule, ContactModule, PaymentMethodModule, TagModule } from '~/api/backoffice'
 import { FinancialEntriesModule } from '~/api/financial'
 import type { AppTableColumn, AppTableRowAttrs } from '~/types/backoffice'
-import { getInstitutionLogoByKey } from '~/utils/account-institutions'
 import {
   entryDirectionOptions,
   entryStatusOptions,
@@ -767,10 +766,6 @@ function formatShortDate(value: string) {
   }).format(new Date(`${value}T00:00:00.000Z`))
 }
 
-function accountAvatarSrc(entry: FinancialEntryRecord) {
-  return getInstitutionLogoByKey(entry.accountInstitutionLogoKey)
-}
-
 </script>
 
 <template lang="pug">
@@ -972,15 +967,7 @@ dd-stack
       span {{ row.contactName ?? '-' }}
 
     template(#cell-accountName="{ row }")
-      dd-popover(trigger="hover" placement="top" :offset="6")
-        template(#default)
-          dd-avatar(
-            small
-            :src="accountAvatarSrc(row)"
-            :alt="row.accountInstitutionName || row.accountName"
-          )
-        template(#content)
-          span {{ row.accountName }}
+      account-avatar(:name="row.accountName" :institution-name="row.accountInstitutionName" :institution-logo-key="row.accountInstitutionLogoKey")
 
     template(#cell-effectiveDueDate="{ row }")
       span {{ formatShortDate(row.effectiveDueDate) }}

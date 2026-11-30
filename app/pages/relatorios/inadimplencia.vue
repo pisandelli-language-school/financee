@@ -39,7 +39,7 @@ const breadcrumb = {
 const columns: AppTableColumn[] = [
   { key: 'description', title: 'Lançamento', width: '260px', sortable: true },
   { key: 'contactName', title: 'Contato', width: '180px', sortable: true },
-  { key: 'accountName', title: 'Conta', width: '160px', sortable: true },
+  { key: 'accountName', title: 'Conta', width: '5rem', align: 'center', sortable: true },
   { key: 'effectiveDueDate', title: 'Vencimento efetivo', width: '160px', sortable: true },
   { key: 'overdueDays', title: 'Atraso', width: '100px', align: 'center', sortable: true },
   { key: 'temperature', title: 'Temperatura', width: '140px', align: 'center', sortable: true },
@@ -249,6 +249,9 @@ dd-stack
         template(#cell-contactName="{ row }")
           span {{ row.contactName || 'Sem contato' }}
 
+        template(#cell-accountName="{ row }")
+          account-avatar(:name="row.accountName" :institution-name="row.accountInstitutionName" :institution-logo-key="row.accountInstitutionLogoKey")
+
         template(#cell-effectiveDueDate="{ row }")
           span {{ formatDate(row.effectiveDueDate) }}
 
@@ -275,6 +278,7 @@ dd-stack
 
 <style module="fin">
 /* Daredash issue #69: sortable headers do not respect column alignment. */
+:global([data-delinquency-report-table] th:nth-child(3) > button),
 :global([data-delinquency-report-table] th:nth-child(6) > button) {
   justify-content: center;
 }

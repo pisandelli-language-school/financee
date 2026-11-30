@@ -37,7 +37,7 @@ describe('delinquency reporting', () => {
         scheduledDueDate: new Date('2026-07-01T00:00:00.000Z'),
         effectiveDueDate: new Date('2026-07-08T00:00:00.000Z'),
         contact: { name: 'Pedro Pisandelli' },
-        account: { name: 'Conta Escola' },
+        account: { name: 'Conta Escola', institution: { name: 'Itaú', logoKey: 'itau' } },
       },
       {
         id: 'entry_2',
@@ -46,7 +46,7 @@ describe('delinquency reporting', () => {
         scheduledDueDate: new Date('2026-07-05T00:00:00.000Z'),
         effectiveDueDate: new Date('2026-07-20T00:00:00.000Z'),
         contact: null,
-        account: { name: 'Conta Escola' },
+        account: { name: 'Conta Escola', institution: null },
       },
       {
         id: 'entry_3',
@@ -55,7 +55,7 @@ describe('delinquency reporting', () => {
         scheduledDueDate: new Date('2026-06-10T00:00:00.000Z'),
         effectiveDueDate: new Date('2026-06-15T00:00:00.000Z'),
         contact: { name: 'Hatus Rodrigues' },
-        account: { name: 'Conta Escola' },
+        account: { name: 'Conta Escola', institution: null },
       },
     ])
 
@@ -72,6 +72,8 @@ describe('delinquency reporting', () => {
         amount: 200,
         contactName: 'Pedro Pisandelli',
         accountName: 'Conta Escola',
+        accountInstitutionName: 'Itaú',
+        accountInstitutionLogoKey: 'itau',
         effectiveDueDate: '2026-07-08',
         scheduledDueDate: '2026-07-01',
         overdueDays: 23,
@@ -83,6 +85,8 @@ describe('delinquency reporting', () => {
         amount: 350,
         contactName: null,
         accountName: 'Conta Escola',
+        accountInstitutionName: null,
+        accountInstitutionLogoKey: null,
         effectiveDueDate: '2026-07-20',
         scheduledDueDate: '2026-07-05',
         overdueDays: 11,
@@ -94,6 +98,8 @@ describe('delinquency reporting', () => {
         amount: 500,
         contactName: 'Hatus Rodrigues',
         accountName: 'Conta Escola',
+        accountInstitutionName: null,
+        accountInstitutionLogoKey: null,
         effectiveDueDate: '2026-06-15',
         scheduledDueDate: '2026-06-10',
         overdueDays: 46,

@@ -32,7 +32,7 @@ describe('report export', () => {
   })
 
   it('includes reference date and operational totals for delinquency', () => {
-    const table = prepareReportExport('inadimplencia', { dateFrom: '2026-01-01', dateTo: '2026-01-31', referenceDate: '2026-02-01', items: [{ id: '1', description: 'Mensalidade', amount: 50, contactName: 'José', accountName: 'Banco', effectiveDueDate: '2026-01-10', scheduledDueDate: '2026-01-09', overdueDays: 22, temperature: 'HIGH' }], totals: { count: 1, amount: 50, low: 0, medium: 0, high: 1 } })
+    const table = prepareReportExport('inadimplencia', { dateFrom: '2026-01-01', dateTo: '2026-01-31', referenceDate: '2026-02-01', items: [{ id: '1', description: 'Mensalidade', amount: 50, contactName: 'José', accountName: 'Banco', accountInstitutionName: null, accountInstitutionLogoKey: null, effectiveDueDate: '2026-01-10', scheduledDueDate: '2026-01-09', overdueDays: 22, temperature: 'HIGH' }], totals: { count: 1, amount: 50, low: 0, medium: 0, high: 1 } })
     expect(table.metadata).toContain('Data de referência: 01/02/2026')
     expect(table.rows[0]).toEqual(['Mensalidade', 'José', 'Banco', '10/01/2026', 22, 'Alta', 50])
     expect(table.totals[0]).toEqual(['Total de títulos', 1, '', '', '', '', 50])

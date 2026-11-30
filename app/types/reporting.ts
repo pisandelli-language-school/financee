@@ -123,6 +123,8 @@ export interface DelinquencyRecord {
   amount: number
   contactName: string | null
   accountName: string
+  accountInstitutionName: string | null
+  accountInstitutionLogoKey: string | null
   effectiveDueDate: string
   scheduledDueDate: string
   overdueDays: number
