@@ -194,6 +194,8 @@ dd-stack
     description="Priorize cobranças pela data efetiva de vencimento, valor exposto e gravidade do atraso."
   )
 
+  reporting-export-actions(report="inadimplencia" :date-from="selectedRange.start" :date-to="selectedRange.end" :reference-date="toDateInput(referenceDate)" :disabled="reportsStore.loading || Boolean(requestError)")
+
   dd-card
     dd-stack
       reporting-date-range-toolbar(

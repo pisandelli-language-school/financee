@@ -193,6 +193,8 @@ dd-stack
     description="Compare realizado e previsto firme por período, com leitura mensal em caixa ou competência."
   )
 
+  reporting-export-actions(report="fluxo-caixa" :date-from="selectedRange.start" :date-to="selectedRange.end" :regime="reportsStore.filters.regime" :disabled="reportsStore.loading || Boolean(requestError)")
+
   dd-card
     dd-stack
       reporting-date-range-toolbar(

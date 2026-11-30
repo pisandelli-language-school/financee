@@ -201,6 +201,8 @@ dd-stack
     description="Acompanhe a base contratual ativa no período, renovações e estados que exigem atenção."
   )
 
+  reporting-export-actions(report="contratos" :date-from="selectedRange.start" :date-to="selectedRange.end" :disabled="reportsStore.loading || Boolean(requestError)")
+
   dd-card
     dd-stack
       reporting-date-range-toolbar(

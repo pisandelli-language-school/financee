@@ -176,6 +176,8 @@ dd-stack
     description="Acompanhe receitas, despesas e resultado gerencial por grupo e categoria."
   )
 
+  reporting-export-actions(report="dre" :date-from="selectedRange.start" :date-to="selectedRange.end" :regime="reportsStore.filters.regime" :disabled="reportsStore.loading || Boolean(requestError)")
+
   dd-card
     dd-stack
       reporting-date-range-toolbar(
