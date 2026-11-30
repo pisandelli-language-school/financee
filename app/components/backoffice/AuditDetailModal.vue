@@ -83,7 +83,11 @@ dd-modal(
             span {{ entry.action }}
           dd-stack(compact nogap)
             dd-form-label Severidade
-            dd-badge(:color="entry.severity === 'CRITICAL' ? 'danger' : entry.severity === 'WARNING' ? 'warning' : 'info'") {{ entry.severity }}
+            dd-badge(
+              :info="entry.severity === 'INFO'"
+              :warning="entry.severity === 'WARNING'"
+              :danger="entry.severity === 'CRITICAL'"
+            ) {{ entry.severity }}
           dd-stack(compact nogap)
             dd-form-label Data
             span {{ formatDateTime(entry.createdAt) }}

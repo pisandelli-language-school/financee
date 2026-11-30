@@ -68,18 +68,6 @@ function handleDateTo(value: string) {
   })
 }
 
-function severityColor(value: string) {
-  if (value === 'CRITICAL') {
-    return 'danger'
-  }
-
-  if (value === 'WARNING') {
-    return 'warning'
-  }
-
-  return 'info'
-}
-
 function formatDateTime(value: string) {
   return new Intl.DateTimeFormat('pt-BR', {
     dateStyle: 'short',
@@ -160,7 +148,11 @@ dd-stack
       span {{ formatDateTime(row.createdAt) }}
 
     template(#cell-severity="{ row }")
-      dd-badge(:color="severityColor(row.severity)") {{ row.severity }}
+      dd-badge(
+        :info="row.severity === 'INFO'"
+        :warning="row.severity === 'WARNING'"
+        :danger="row.severity === 'CRITICAL'"
+      ) {{ row.severity }}
 
     template(#cell-actions="{ row }")
       dd-button(
