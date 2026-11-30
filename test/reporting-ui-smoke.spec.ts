@@ -128,7 +128,7 @@ const globalStubs = {
   'dd-alert': {
     props: { modelValue: { default: true }, title: String },
     emits: ['update:modelValue'],
-    template: '<div v-if="modelValue"><strong>{{ title }}</strong><slot /><button v-if="title === \'Classificação residual visível\'" @click="$emit(\'update:modelValue\', false)">Fechar</button></div>',
+    template: '<div v-if="modelValue"><strong>{{ title }}</strong><slot /><button @click="$emit(\'update:modelValue\', false)">Fechar</button></div>',
   },
   'dd-badge': { template: '<span><slot /></span>' },
   'dd-accordion-group': { template: '<div><slot /></div>' },
@@ -226,6 +226,13 @@ describe('report pages smoke', () => {
     await wrapper.find('.next').trigger('click')
     await flushPromises()
     expect(fetchDre).toHaveBeenLastCalledWith({ dateFrom: '2025-02-01', dateTo: '2025-02-28' })
+  })
+
+  it('dismisses the cash flow notice', async () => {
+    const wrapper = await mountPage(FluxoCaixaPage)
+    expect(wrapper.text()).toContain('Leitura do previsto firme')
+    await wrapper.findAll('button').find(button => button.text() === 'Fechar')!.trigger('click')
+    expect(wrapper.text()).not.toContain('Leitura do previsto firme')
   })
 
   it('dismisses the DRE classification notice', async () => {

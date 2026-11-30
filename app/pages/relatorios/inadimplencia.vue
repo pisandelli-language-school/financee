@@ -48,6 +48,8 @@ const columns: AppTableColumn[] = [
 
 const isPersisting = ref(false)
 const requestError = ref('')
+const informationVisible = ref(true)
+const requestErrorVisible = ref(true)
 
 reportsStore.setView('inadimplencia')
 
@@ -122,6 +124,7 @@ const summaryCards = computed(() => {
 
 async function loadDelinquency() {
   requestError.value = ''
+  requestErrorVisible.value = true
 
   try {
     await reportsStore.fetchDelinquency({
@@ -223,12 +226,12 @@ dd-stack
             ) {{ card.value }}
             span(:class="fin.summaryDescription") {{ card.description }}
 
-      dd-alert(info)
-        strong Atraso calculado por vencimento efetivo
-        p O número de dias em atraso considera a data já ajustada por domingos e dias não úteis cadastrados.
+      dd-alert(v-model="informationVisible" info title="Atraso calculado por vencimento efetivo")
+        | O número de dias em atraso considera a data já ajustada por domingos e dias não úteis cadastrados.
 
       dd-alert(
         v-if="requestError"
+        v-model="requestErrorVisible"
         danger
         title="Inadimplência"
       ) {{ requestError }}

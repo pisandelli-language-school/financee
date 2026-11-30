@@ -47,6 +47,7 @@ const regimeOptions = [
 
 const isPersisting = ref(false)
 const requestError = ref('')
+const informationVisible = ref(true)
 
 reportsStore.setView('fluxo-caixa')
 
@@ -229,9 +230,8 @@ dd-stack
             ) {{ formatCurrency(card.value) }}
             span(:class="fin.summaryDescription") {{ card.description }}
 
-      dd-alert(info)
-        strong Leitura do previsto firme
-        p Contratos sem lançamentos ainda não entram aqui. A camada de simulação permanece separada para evitar dupla contagem.
+      dd-alert(v-model="informationVisible" info title="Leitura do previsto firme")
+        | Contratos sem lançamentos ainda não entram aqui. A camada de simulação permanece separada para evitar dupla contagem.
 
       dd-table(
         :columns="columns"

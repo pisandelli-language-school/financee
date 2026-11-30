@@ -29,6 +29,7 @@ const viewOptions = [
 
 const isPersisting = ref(false)
 const requestError = ref('')
+const requestErrorVisible = ref(true)
 
 dashboardStore.setView('OPERATIONAL')
 
@@ -194,6 +195,7 @@ watch(() => [dashboardStore.filters.dateFrom, dashboardStore.filters.dateTo] as 
 
 async function loadDashboard() {
   requestError.value = ''
+  requestErrorVisible.value = true
 
   try {
     await dashboardStore.fetchOperational({
@@ -399,7 +401,7 @@ dd-stack
               @click="toggleValueVisibility"
             )
 
-      dd-alert(v-if="requestError" danger title="Dashboard") {{ requestError }}
+      dd-alert(v-if="requestError" v-model="requestErrorVisible" danger title="Dashboard") {{ requestError }}
 
       dd-grid(:class="fin.cardsGrid")
         button(

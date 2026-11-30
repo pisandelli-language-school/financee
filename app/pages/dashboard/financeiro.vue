@@ -40,6 +40,7 @@ const regimeOptions = [
 const isPersisting = ref(false)
 const hasPendingPreferences = ref(false)
 const requestError = ref('')
+const requestErrorVisible = ref(true)
 
 dashboardStore.setView('FINANCIAL')
 
@@ -231,6 +232,7 @@ watch(() => [dashboardStore.filters.dateFrom, dashboardStore.filters.dateTo, das
 
 async function loadDashboard() {
   requestError.value = ''
+  requestErrorVisible.value = true
 
   try {
     await dashboardStore.fetchFinancial({
@@ -445,7 +447,7 @@ dd-stack
             ) {{ typeof card.value === 'number' ? formatCurrency(card.value) : card.value }}
             span(:class="fin.metricLabel") {{ card.title }}
 
-      dd-alert(v-if="requestError" danger title="Dashboard") {{ requestError }}
+      dd-alert(v-if="requestError" v-model="requestErrorVisible" danger title="Dashboard") {{ requestError }}
 
       dd-grid(:class="fin.chartsGrid")
         dashboard-chart-panel(

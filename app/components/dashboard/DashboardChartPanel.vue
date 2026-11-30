@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { EChartsOption } from 'echarts'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   title: string
   description?: string
   option?: EChartsOption
@@ -21,6 +21,10 @@ withDefaults(defineProps<{
   errorMessage: '',
   loadingLabel: 'Carregando gráfico...',
 })
+const errorVisible = ref(true)
+watch(() => [props.errorMessage, props.loading] as const, () => {
+  if (!props.loading) errorVisible.value = true
+})
 </script>
 
 <template lang="pug">
@@ -33,7 +37,7 @@ dd-card(:class="fin.panel")
     dd-center(v-if="loading" :class="fin.state")
       dd-loading(:label="loadingLabel")
 
-    dd-alert(v-else-if="errorMessage" danger :title="title") {{ errorMessage }}
+    dd-alert(v-else-if="errorMessage" v-model="errorVisible" danger :title="title") {{ errorMessage }}
 
     backoffice-empty-state(
       v-else-if="empty"

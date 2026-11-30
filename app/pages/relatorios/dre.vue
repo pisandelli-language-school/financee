@@ -37,6 +37,7 @@ const periodOptions = [
 
 const isPersisting = ref(false)
 const requestError = ref('')
+const requestErrorVisible = ref(true)
 const classificationAlertVisible = ref(true)
 const dreRangeStorageKey = 'financee:dre:date-range'
 
@@ -127,6 +128,7 @@ const summaryCards = computed(() => {
 
 async function loadDre() {
   requestError.value = ''
+  requestErrorVisible.value = true
 
   try {
     await reportsStore.fetchDre({
@@ -288,6 +290,7 @@ dd-stack
 
       dd-alert(
         v-if="requestError"
+        v-model="requestErrorVisible"
         danger
         title="DRE"
       ) {{ requestError }}

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { JobExecutionRecord } from '~/types/jobs'
 
-defineProps<{
+const props = defineProps<{
   open: boolean
   title: string
   loading: boolean
@@ -47,6 +47,10 @@ function getStatusLabel(value: JobExecutionRecord['status']) {
       return 'Pendente'
   }
 }
+const errorVisible = ref(true)
+watch(() => [props.errorMessage, props.loading] as const, () => {
+  if (!props.loading) errorVisible.value = true
+})
 </script>
 
 <template lang="pug">
@@ -61,6 +65,7 @@ dd-modal(
 
   dd-alert(
     v-else-if="errorMessage"
+    v-model="errorVisible"
     danger
     title="Jobs"
   ) {{ errorMessage }}

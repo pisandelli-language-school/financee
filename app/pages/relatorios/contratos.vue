@@ -52,6 +52,7 @@ const columns: AppTableColumn[] = [
 const statusLabelMap = new Map(contractStatusOptions.map(option => [option.value, option.label]))
 const isPersisting = ref(false)
 const requestError = ref('')
+const requestErrorVisible = ref(true)
 
 reportsStore.setView('contratos')
 
@@ -123,6 +124,7 @@ const summaryCards = computed(() => {
 
 async function loadContracts() {
   requestError.value = ''
+  requestErrorVisible.value = true
 
   try {
     await reportsStore.fetchContracts({
@@ -227,7 +229,7 @@ dd-stack
             strong(:class="fin.amount") {{ card.value }}
             span(:class="fin.summaryDescription") {{ card.description }}
 
-      dd-alert(v-if="requestError" danger title="Contratos") {{ requestError }}
+      dd-alert(v-if="requestError" v-model="requestErrorVisible" danger title="Contratos") {{ requestError }}
 
       dd-table(
         v-if="!isEmpty"
