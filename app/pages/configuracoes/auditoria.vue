@@ -132,6 +132,7 @@ dd-stack
         @update:model-value="handleSearch"
       )
       dd-select(
+        no-message
         :model-value="auditStore.filters.severity"
         placeholder="Todas as severidades"
         :options="severityOptions"
@@ -139,6 +140,7 @@ dd-stack
         small
       )
       dd-input(
+        no-message
         :model-value="auditStore.filters.dateFrom"
         type="date"
         placeholder="Data inicial"
@@ -146,6 +148,7 @@ dd-stack
         small
       )
       dd-input(
+        no-message
         :model-value="auditStore.filters.dateTo"
         type="date"
         placeholder="Data final"

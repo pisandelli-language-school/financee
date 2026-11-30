@@ -427,6 +427,7 @@ dd-stack
         @update:model-value="handleSearch"
       )
       dd-select(
+        no-message
         :model-value="contractsStore.filters.status"
         :options="statusFilterOptions"
         placeholder="Todos os status"

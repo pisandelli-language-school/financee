@@ -153,6 +153,7 @@ dd-stack
         @update:model-value="handleSearch"
       )
       dd-select(
+        no-message
         :class="fin.field"
         :model-value="store.filters.role"
         :options="roleFilterOptions"
@@ -161,6 +162,7 @@ dd-stack
         small
       )
       dd-select(
+        no-message
         :class="fin.field"
         :model-value="store.filters.nature"
         :options="natureFilterOptions"

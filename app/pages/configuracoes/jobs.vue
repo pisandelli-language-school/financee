@@ -238,6 +238,7 @@ dd-stack
         @update:model-value="handleSearch"
       )
       dd-select(
+        no-message
         :model-value="jobsStore.filters.mode"
         :options="modeOptions"
         placeholder="Todos os modos"
@@ -245,6 +246,7 @@ dd-stack
         small
       )
       dd-select(
+        no-message
         :model-value="jobsStore.filters.status"
         :options="statusOptions"
         placeholder="Todos os status"

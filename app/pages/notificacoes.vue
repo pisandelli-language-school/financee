@@ -180,12 +180,14 @@ dd-stack
   )
     template(#toolbar)
       dd-select(
+        no-message
         :model-value="notificationsStore.filters.severity"
         :options="severityOptions"
         placeholder="Todas as severidades"
         @update:model-value="handleSeverity(String($event ?? ''))"
       )
       dd-select(
+        no-message
         :model-value="notificationsStore.filters.status"
         :options="statusOptions"
         placeholder="Todos os status"

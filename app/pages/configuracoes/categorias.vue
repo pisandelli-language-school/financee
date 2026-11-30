@@ -196,6 +196,7 @@ dd-stack
         @update:model-value="handleSearch"
       )
       dd-select(
+        no-message
         :model-value="categoriesStore.filters.type"
         :options="typeFilterOptions"
         placeholder="Todos os tipos"
