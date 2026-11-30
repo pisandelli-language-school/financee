@@ -235,6 +235,7 @@ dd-stack
 
       dd-table(
         v-if="!isEmpty"
+        data-delinquency-report-table
         :columns="columns"
         :data="items"
         :loading="reportsStore.loading"
@@ -256,7 +257,9 @@ dd-stack
 
         template(#cell-temperature="{ row }")
           dd-badge(
-            :color="row.temperature === 'HIGH' ? 'danger' : row.temperature === 'MEDIUM' ? 'warning' : 'info'"
+            :danger="row.temperature === 'HIGH'"
+            :warning="row.temperature === 'MEDIUM'"
+            :info="row.temperature === 'LOW'"
           ) {{ row.temperature === 'HIGH' ? 'Alta' : row.temperature === 'MEDIUM' ? 'Média' : 'Baixa' }}
 
         template(#cell-amount="{ row }")
@@ -271,6 +274,11 @@ dd-stack
 </template>
 
 <style module="fin">
+/* Daredash issue #69: sortable headers do not respect column alignment. */
+:global([data-delinquency-report-table] th:nth-child(6) > button) {
+  justify-content: center;
+}
+
 .referenceInfo {
   color: v('color.text.muted');
   font-size: v('font-size.sm');
