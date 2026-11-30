@@ -17,8 +17,8 @@ importers:
         specifier: ^1.0.3
         version: 1.0.3(@nuxt/schema@4.7.0)(confbox@0.3.2)(dotenv@18.0.10)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.140.0)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.46(typescript@5.9.3)))(rolldown@1.2.19)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.69.0)(vite@8.4.0))
       '@pisandelli/daredash':
-        specifier: 0.0.54-beta
-        version: 0.0.54-beta(@nuxt/schema@4.7.0)(confbox@0.3.2)(db0@0.3.4(@electric-sql/pglite@0.4.3)(mysql2@3.24.6(@types/node@26.6.11)))(dotenv@18.0.10)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(magicast@0.5.5)(mlly@1.8.2)(nuxt@4.7.0(76100a982c69d0e2000f479fbcc220c3))(oxc-parser@0.140.0)(rolldown@1.2.19)(rollup@4.69.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.69.0)(vite@8.4.0))(vite@8.4.0)(vue@3.5.46(typescript@5.9.3))
+        specifier: 0.0.55-beta
+        version: 0.0.55-beta(@nuxt/schema@4.7.0)(confbox@0.3.2)(db0@0.3.4(@electric-sql/pglite@0.4.3)(mysql2@3.24.6(@types/node@26.6.11)))(dotenv@18.0.10)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(magicast@0.5.5)(mlly@1.8.2)(nuxt@4.7.0(76100a982c69d0e2000f479fbcc220c3))(oxc-parser@0.140.0)(rolldown@1.2.19)(rollup@4.69.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.69.0)(vite@8.4.0))(vite@8.4.0)(vue@3.5.46(typescript@5.9.3))
       '@prisma/adapter-mariadb':
         specifier: ^7.9.1
         version: 7.9.1
@@ -1545,8 +1545,8 @@ packages:
     peerDependencies:
       pinia: ^4.1.0
 
-  '@pisandelli/daredash@0.0.54-beta':
-    resolution: {integrity: sha512-YgK/jawzD8rsG4EXcI7vfHlxZApBO8IkQHvjj7g4Jxz5LE6MtPbJs0k6j7JCNfkCZsdnBQL6Y2Wbqhph8ryiAA==}
+  '@pisandelli/daredash@0.0.55-beta':
+    resolution: {integrity: sha512-46LXkD7TX30dkERrACzJJ3Hv78Pz+o+I/KUyshnAM2e0wWQRgabV6RKi0l5xVNUwPjPC+M3KTgdPmnl0llJpHA==}
     peerDependencies:
       nuxt: ^4.3.0
 
@@ -8180,7 +8180,7 @@ snapshots:
       - rolldown
       - unplugin
 
-  '@pisandelli/daredash@0.0.54-beta(@nuxt/schema@4.7.0)(confbox@0.3.2)(db0@0.3.4(@electric-sql/pglite@0.4.3)(mysql2@3.24.6(@types/node@26.6.11)))(dotenv@18.0.10)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(magicast@0.5.5)(mlly@1.8.2)(nuxt@4.7.0(76100a982c69d0e2000f479fbcc220c3))(oxc-parser@0.140.0)(rolldown@1.2.19)(rollup@4.69.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.69.0)(vite@8.4.0))(vite@8.4.0)(vue@3.5.46(typescript@5.9.3))':
+  '@pisandelli/daredash@0.0.55-beta(@nuxt/schema@4.7.0)(confbox@0.3.2)(db0@0.3.4(@electric-sql/pglite@0.4.3)(mysql2@3.24.6(@types/node@26.6.11)))(dotenv@18.0.10)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(magicast@0.5.5)(mlly@1.8.2)(nuxt@4.7.0(76100a982c69d0e2000f479fbcc220c3))(oxc-parser@0.140.0)(rolldown@1.2.19)(rollup@4.69.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.2.19)(rollup@4.69.0)(vite@8.4.0))(vite@8.4.0)(vue@3.5.46(typescript@5.9.3))':
     dependencies:
       '@iconify-json/lucide': 1.2.161
       '@iconify-json/svg-spinners': 1.2.4
