@@ -50,6 +50,7 @@ const specialPermissionKeys = [
   'auditoria.view',
   'jobs.view',
   'jobs.run',
+  'status-sistema.view',
   'automacoes.manage',
   'permissoes.manage',
   'usuarios.manage',
@@ -89,6 +90,7 @@ const moduleDescriptions = {
   dashboard: 'Dashboard',
   auditoria: 'Auditoria',
   jobs: 'Jobs',
+  'status-sistema': 'Status do sistema',
 }
 
 function assertSafeDatabase(url) {

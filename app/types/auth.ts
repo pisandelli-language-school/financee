@@ -39,6 +39,7 @@ export const specialPermissionKeys = [
   'auditoria.view',
   'jobs.view',
   'jobs.run',
+  'status-sistema.view',
   'automacoes.manage',
   'permissoes.manage',
   'usuarios.manage',

@@ -9,11 +9,6 @@ import { useNotificationsStore } from '~~/stores/useNotificationsStore'
 import { useReportsStore } from '~~/stores/useReportsStore'
 import { useUserPreferencesStore } from '~~/stores/useUserPreferencesStore'
 
-const quickLinks = [
-  { label: 'Política de dados', to: '#' },
-  { label: 'Central de ajuda', to: '/help' },
-  { label: 'Status do sistema', to: '#' },
-]
 
 const user = useSupabaseUser()
 const supabase = useSupabaseClient()
@@ -53,6 +48,11 @@ onMounted(() => {
 
 const userName = computed(() => currentAuth.value?.user.name ?? user.value?.email?.split('@')[0] ?? 'Perfil')
 const menuScopeKey = computed(() => route.path.split('/')[1] || 'home')
+const quickLinks = computed(() => [
+  { label: 'Política de dados', to: '#' },
+  { label: 'Central de ajuda', to: '/help' },
+  ...(currentAuth.value?.permissions.includes('status-sistema.view') ? [{ label: 'Status do sistema', to: '/status-sistema' }] : []),
+])
 const canViewNotifications = computed(() => currentAuth.value?.permissions.includes('notificacoes.view') ?? false)
 const isDarkerTheme = computed({
   get: () => theme.value === 'darker',
