@@ -12,9 +12,22 @@ export default defineNuxtConfig({
     '@vueuse/nuxt',
     '@pinia/nuxt',
     '@nuxtjs/supabase',
+    '@nuxt/content',
     'nuxt-echarts',
     ['@pisandelli/daredash', {tokens: './app/assets/tokens/custom-theme.tokens.json'}],
   ],
+
+  // Help is private: never generate the public Content SQL dump.
+  hooks: {
+    'nitro:config'(nitroConfig) {
+      nitroConfig.routeRules ||= {}
+      nitroConfig.routeRules['/__nuxt_content/help/sql_dump.txt'] = { prerender: false }
+    },
+  },
+
+  content: {
+    experimental: { sqliteConnector: 'native' },
+  },
 
   echarts: {
     renderer: 'svg',

@@ -1,5 +1,9 @@
 # Test Backlog
 
+> Registro histórico da rodada de cobertura. A contagem e a lista abaixo não
+> representam necessariamente a suíte atual; foram adicionados testes depois
+> desta revisão. Consulte [o estado atual](project-status.md).
+
 ## Cobertura já adicionada
 
 - `test/notifications-api.spec.ts`

@@ -1,5 +1,9 @@
 # SPEC 04 Closure Review
 
+> Atualização em 1º/12/2026: a visualização da cadeia de renovações foi
+> enriquecida posteriormente com detalhes financeiros. As observações abaixo
+> registram o estado na data da revisão; consulte [o estado atual](project-status.md).
+
 ## SPEC
 
 - Source spec: `docs/specs/domains/04-contratos.spec.md`

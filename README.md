@@ -88,8 +88,23 @@ This repository uses `Supabase` for authentication and `MySQL` for application d
 - Specs index: `docs/specs/01-SPECS_INDEX.md`
 - Module specs: `mawa/specs/modules/`
 
-## Next steps
+## Project status
 
-- Implement the prioritized modules based on the approved specs.
-- Connect the remote repository and establish the versioning workflow.
-- Evolve the integration API and analytics modules according to the roadmap.
+The eight core domains have been implemented, some with accepted caveats. See
+[`docs/project-status.md`](docs/project-status.md) for the current scope,
+outstanding work, operational dependencies, and longer-term backlog. The closure
+reviews record the state at their review dates and may have been superseded by
+subsequent changes.
+
+## Help center
+
+The authenticated help center lives at `/help`. Its Portuguese Markdown articles
+are maintained in `content/help/` and are rendered with Nuxt Content. Update the
+relevant articles whenever a user-facing workflow or business rule changes. Use
+only demonstration data for screenshots and never include secrets or real
+personal or financial records.
+
+The help collection uses Nuxt Content's native SQLite connector; the runtime
+therefore needs Node.js 22.5 or newer. Help routes and content endpoints require
+an authorized Financee user, and the content SQL dump must not be prerendered
+as a public asset.

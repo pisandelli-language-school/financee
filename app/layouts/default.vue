@@ -11,7 +11,7 @@ import { useUserPreferencesStore } from '~~/stores/useUserPreferencesStore'
 
 const quickLinks = [
   { label: 'Política de dados', to: '#' },
-  { label: 'Central de ajuda', to: '#' },
+  { label: 'Central de ajuda', to: '/help' },
   { label: 'Status do sistema', to: '#' },
 ]
 

@@ -1,5 +1,9 @@
 # SPEC 06 Closure Review
 
+> Atualização em 1º/12/2026: esta é uma revisão histórica. As issues de ajustes
+> visuais mencionadas abaixo foram encerradas posteriormente; consulte
+> [o estado atual](project-status.md) para as ressalvas ainda identificadas.
+
 ## SPEC
 
 - Source spec: `docs/specs/domains/06-notifications-alerts-automation.spec.md`

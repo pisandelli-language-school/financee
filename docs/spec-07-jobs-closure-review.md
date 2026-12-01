@@ -1,5 +1,10 @@
 # SPEC 07 Closure Review
 
+> Atualização em 1º/12/2026: a cobertura automatizada foi ampliada depois desta
+> revisão, incluindo histórico, falhas, recorrência e retenção. A configuração
+> efetiva do agendamento depende do ambiente de produção e não foi verificada
+> nesta atualização. Consulte [o estado atual](project-status.md).
+
 ## SPEC
 
 - Source spec: `docs/specs/domains/07-jobs-scheduling-background-processing.spec.md`

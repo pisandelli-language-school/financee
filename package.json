@@ -20,6 +20,7 @@
     "db:setup": "pnpm prisma:generate && pnpm prisma:db:push && pnpm seed"
   },
   "dependencies": {
+    "@nuxt/content": "^3.17.0",
     "@nuxtjs/supabase": "^2.1.0",
     "@pinia/nuxt": "^1.0.3",
     "@pisandelli/daredash": "0.0.56-beta",

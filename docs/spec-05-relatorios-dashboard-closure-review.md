@@ -1,5 +1,11 @@
 # SPEC 05 Closure Review
 
+> Atualização em 1º/12/2026: esta revisão registra a entrega original. Desde então,
+> foram implementados exportação CSV/XLSX/PDF e impressão, DRE anual e gráficos nos
+> dashboards. A rosca de inadimplência prevista no plano visual não foi localizada;
+> a temperatura é apresentada em indicadores. Consulte [o estado atual](project-status.md)
+> e [o plano visual atualizado](dashboard-charts-plan.md).
+
 ## SPEC
 
 - Source spec: `docs/specs/domains/05-relatorios-dashboard-fluxo-caixa.spec.md`
