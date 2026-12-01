@@ -3,6 +3,7 @@ import { AuthCache, AuthModule } from '~/api/auth'
 import AppSidebarShell from '~/components/layout/AppSidebarShell.vue'
 import AppTopbar from '~/components/layout/AppTopbar.vue'
 import type { CurrentAuthPayload } from '~/types/auth'
+import { authFailureDestination, getAuthErrorCode, getAuthErrorStatus } from '~/utils/auth-errors'
 import { useDashboardStore } from '~~/stores/useDashboardStore'
 import { useNotificationsStore } from '~~/stores/useNotificationsStore'
 import { useReportsStore } from '~~/stores/useReportsStore'
@@ -175,8 +176,8 @@ async function syncCurrentAuth() {
   } catch (error) {
     currentAuth.value = null
 
-    const statusCode = getStatusCode(error)
-    const errorCode = getErrorCode(error)
+    const statusCode = getAuthErrorStatus(error)
+    const errorCode = getAuthErrorCode(error)
 
     if (errorCode === 'TEST_SESSION_INVALID') {
       invalidTestSession.value = true
@@ -194,47 +195,14 @@ async function syncCurrentAuth() {
     }
 
     if (statusCode === 403 && errorCode && deniedCodes.has(errorCode)) {
-      if (route.path !== '/acesso-negado') {
-        await navigateTo('/acesso-negado')
+      const destination = authFailureDestination(error)
+      if (route.path !== destination) {
+        await navigateTo(destination)
       }
     }
   } finally {
     currentAuthLoading.value = false
   }
-}
-
-function getStatusCode(error: unknown) {
-  if (!error || typeof error !== 'object') {
-    return null
-  }
-
-  if ('statusCode' in error && typeof error.statusCode === 'number') {
-    return error.statusCode
-  }
-
-  if ('status' in error && typeof error.status === 'number') {
-    return error.status
-  }
-
-  return null
-}
-
-function getErrorCode(error: unknown) {
-  if (!error || typeof error !== 'object' || !('data' in error)) {
-    return ''
-  }
-
-  const data = error.data
-
-  if (data && typeof data === 'object' && 'data' in data && data.data && typeof data.data === 'object' && 'code' in data.data && typeof data.data.code === 'string') {
-    return data.data.code
-  }
-
-  if (!data || typeof data !== 'object' || !('code' in data) || typeof data.code !== 'string') {
-    return ''
-  }
-
-  return data.code
 }
 
 function stopNotificationPolling() {
