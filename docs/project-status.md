@@ -49,10 +49,11 @@ ressalvas ou decisões de escopo aceitas.
   melhoria posterior na [issue #71](https://github.com/pisandelli-language-school/financee/issues/71).
   Os cartões de contas mostram saldo inicial, não saldo atual calculado a
   partir das movimentações.
-- **Continuidade operacional:** backup, retenção e restauração ainda precisam
-  de definição e validação operacional. Gestão de anexos e documentos ainda
-  requer especificação própria. Esses temas poderão compor o próximo plano de
-  trabalho a ser proposto.
+- **Continuidade operacional:** segundo o responsável, a hospedagem realiza
+  backups recorrentes do MySQL, considerados suficientes por enquanto. A
+  documentação da retenção e a validação da restauração foram registradas como
+  melhoria posterior. Gestão de anexos e documentos ainda requer especificação
+  própria.
 - **Qualidade:** manter a cobertura e realizar regressão dos fluxos relevantes
   após mudanças. Os resultados numéricos das revisões são históricos, não uma
   execução atual da suíte.
@@ -61,7 +62,7 @@ ressalvas ou decisões de escopo aceitas.
 
 O [backlog de evolução](../../docs/SPECS/02-BACKLOG_EVOLUCAO.md) reúne ideias
 que ainda dependem de priorização e definição: cartões e faturas, rateio,
-pagamentos parciais, anexos e assinatura, integração completa com Classtime,
+pagamentos parciais, anexos e assinatura, backup e recuperação, integração completa com Classtime,
 PIX e boleto/PagBank, régua de cobrança, conciliação bancária/Open Finance,
 NFS-e, IA e analytics, workflows e processamento avançados. Não há prazo nem
 ordem de entrega definidos nesse registro.
