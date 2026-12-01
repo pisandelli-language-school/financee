@@ -61,7 +61,13 @@ export interface CurrentUserProfile {
 export interface CurrentAuthPayload {
   user: CurrentUserProfile
   permissions: string[]
+  dashboardViews: DashboardViewAccess
   testSession?: { profileName: string } | null
+}
+
+export interface DashboardViewAccess {
+  financial: boolean
+  operational: boolean
 }
 
 export interface UserPreferencesRecord {
@@ -84,6 +90,7 @@ export interface AuthRoleRecord {
   description: string | null
   isSystem: boolean
   permissions: string[]
+  dashboardViews: DashboardViewAccess
   usersCount: number
   createdAt: string
   updatedAt: string
@@ -127,6 +134,7 @@ export interface UserAccessFormValues {
 
 export interface RolePermissionsFormValues {
   permissionKeys: string[]
+  dashboardViews: DashboardViewAccess
 }
 
 export interface PermissionCatalogRecord {

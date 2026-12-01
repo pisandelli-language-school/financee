@@ -97,7 +97,7 @@ async function startTest(profile: TestProfile) {
   try {
     await $fetch('/api/auth/test-session/start', { method: 'POST', body: { profileId: profile.id } })
     localStorage.setItem('financee:test-mode', crypto.randomUUID())
-    window.location.assign('/dashboard/financeiro')
+    window.location.assign('/dashboard')
   } catch (error) { testError.value = getErrorMessage(error, 'Não foi possível iniciar o teste.') }
 }
 

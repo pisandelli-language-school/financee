@@ -50,6 +50,7 @@ export default defineEventHandler(async (event) => {
       description: item.description,
       isSystem: item.isSystem,
       permissions: item.permissions.map(entry => entry.permission.key),
+      dashboardViews: { financial: item.dashboardFinancialEnabled, operational: item.dashboardOperationalEnabled },
       usersCount: item._count.users,
       createdAt: item.createdAt.toISOString(),
       updatedAt: item.updatedAt.toISOString(),

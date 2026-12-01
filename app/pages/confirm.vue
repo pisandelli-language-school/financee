@@ -19,7 +19,7 @@ const errorMessage = computed(() => {
 
 watch(user, () => {
   if (user.value) {
-    void navigateTo('/dashboard/financeiro')
+    void navigateTo('/dashboard')
   }
 }, { immediate: true })
 </script>

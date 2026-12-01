@@ -18,6 +18,7 @@ const emit = defineEmits<{
 }>()
 
 const selectedPermissionKeys = ref<string[]>([...props.modelValue.permissionKeys])
+const dashboardViews = ref({ ...props.modelValue.dashboardViews })
 
 const moduleLabelMap: Record<string, string> = {
   auditoria: 'Auditoria',
@@ -86,6 +87,7 @@ watch(
     }
 
     selectedPermissionKeys.value = [...permissionKeys]
+    dashboardViews.value = { ...props.modelValue.dashboardViews }
   },
   { deep: true },
 )
@@ -105,6 +107,7 @@ function togglePermission(permissionKey: string, checked: boolean) {
 function submit() {
   emit('update:modelValue', {
     permissionKeys: [...selectedPermissionKeys.value],
+    dashboardViews: { ...dashboardViews.value },
   })
   emit('save')
 }
@@ -181,4 +184,8 @@ backoffice-modal-form-shell(
               :model-value="selectedPermissionKeys.includes(permission.key)"
               @update:model-value="togglePermission(permission.key, Boolean($event))"
             ) {{ formatPermissionLabel(permission) }}
+            template(v-if="group.module === 'dashboard'")
+              span Visões disponíveis para quem possui a permissão de visualizar o dashboard:
+              dd-checkbox(v-model="dashboardViews.financial") Financeiro
+              dd-checkbox(v-model="dashboardViews.operational") Operacional
 </template>

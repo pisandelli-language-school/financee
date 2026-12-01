@@ -6,7 +6,7 @@ export default defineEventHandler(async (event) => {
   const { user: actor } = await requirePermission(event, 'permissoes.manage')
 
   const id = getRouterParam(event, 'id')
-  const body = await readBody<{ permissionKeys?: string[] }>(event)
+  const body = await readBody<{ permissionKeys?: string[], dashboardViews?: { financial?: unknown, operational?: unknown } }>(event)
 
   if (!id) {
     throw createError({
@@ -24,6 +24,10 @@ export default defineEventHandler(async (event) => {
       statusCode: 404,
       message: 'Papel não encontrado.',
     })
+  }
+
+  if (body.dashboardViews && (typeof body.dashboardViews.financial !== 'boolean' || typeof body.dashboardViews.operational !== 'boolean')) {
+    throw createError({ statusCode: 400, message: 'Visões do dashboard inválidas.' })
   }
 
   const permissionKeys = Array.isArray(body.permissionKeys) ? body.permissionKeys : []
@@ -48,18 +52,18 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  await prisma.rolePermission.deleteMany({
-    where: { roleId: id },
+  await prisma.$transaction(async (tx) => {
+    await tx.rolePermission.deleteMany({ where: { roleId: id } })
+    if (permissions.length > 0) {
+      await tx.rolePermission.createMany({ data: permissions.map(permission => ({ roleId: id, permissionId: permission.id })) })
+    }
+    if (body.dashboardViews) {
+      await tx.role.update({ where: { id }, data: {
+        dashboardFinancialEnabled: body.dashboardViews.financial as boolean,
+        dashboardOperationalEnabled: body.dashboardViews.operational as boolean,
+      } })
+    }
   })
-
-  if (permissions.length > 0) {
-    await prisma.rolePermission.createMany({
-      data: permissions.map(permission => ({
-        roleId: id,
-        permissionId: permission.id,
-      })),
-    })
-  }
 
   const updated = await prisma.role.findUniqueOrThrow({
     where: { id },
@@ -89,9 +93,11 @@ export default defineEventHandler(async (event) => {
     actor,
     before: {
       permissionKeys: previousPermissionKeys,
+      dashboardViews: { financial: role.dashboardFinancialEnabled, operational: role.dashboardOperationalEnabled },
     },
     after: {
       permissionKeys: nextPermissionKeys,
+      dashboardViews: { financial: updated.dashboardFinancialEnabled, operational: updated.dashboardOperationalEnabled },
     },
     metadata: {
       added: nextPermissionKeys.filter(key => !previousPermissionKeys.includes(key)),
@@ -105,6 +111,7 @@ export default defineEventHandler(async (event) => {
     description: updated.description,
     isSystem: updated.isSystem,
     permissions: updated.permissions.map(entry => entry.permission.key),
+    dashboardViews: { financial: updated.dashboardFinancialEnabled, operational: updated.dashboardOperationalEnabled },
     usersCount: updated._count.users,
     createdAt: updated.createdAt.toISOString(),
     updatedAt: updated.updatedAt.toISOString(),

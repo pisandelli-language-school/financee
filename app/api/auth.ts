@@ -249,11 +249,11 @@ export const AuthRolesModule = {
 
     return response
   },
-  async updatePermissions(id: string, permissionKeys: string[]) {
+  async updatePermissions(id: string, permissionKeys: string[], dashboardViews: AuthRoleRecord['dashboardViews']) {
     const requestOptions = useAuthRequestOptions()
     const response = await fetchAuth<AuthRoleRecord>(`/api/auth/roles/${id}/permissions`, {
       method: 'PATCH',
-      body: { permissionKeys },
+      body: { permissionKeys, dashboardViews },
       ...requestOptions,
     })
 

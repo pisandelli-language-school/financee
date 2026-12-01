@@ -208,6 +208,7 @@ describe('dashboard pages smoke', () => {
     vi.stubGlobal('computed', computed)
     vi.stubGlobal('watch', watch)
     vi.stubGlobal('onMounted', onMounted)
+    vi.stubGlobal('useState', () => ref({ permissions: ['dashboard.view'], dashboardViews: { financial: true, operational: true } }))
     vi.stubGlobal('useToaster', () => ({ showToast }))
   })
 
@@ -245,6 +246,13 @@ describe('dashboard pages smoke', () => {
         },
       ],
     })
+  })
+
+  it('hides the operational tab when that view is disabled', async () => {
+    vi.stubGlobal('useState', () => ref({ permissions: ['dashboard.view'], dashboardViews: { financial: true, operational: false } }))
+    const wrapper = await mountPage(FinanceiroPage)
+    expect(wrapper.findAll('button').some(button => button.text() === 'Financeiro')).toBe(true)
+    expect(wrapper.findAll('button').some(button => button.text() === 'Operacional')).toBe(false)
   })
 
   it('reloads the financial dashboard when the regime changes', async () => {

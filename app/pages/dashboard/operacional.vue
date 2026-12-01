@@ -3,6 +3,8 @@ import type { EChartsOption } from 'echarts'
 import { useDashboardStore } from '~~/stores/useDashboardStore'
 import { useUserPreferencesStore } from '~~/stores/useUserPreferencesStore'
 import { useDashboardChartColors } from '~/composables/useDashboardChartColors'
+import type { CurrentAuthPayload } from '~/types/auth'
+import { canViewDashboard } from '~/utils/dashboard-access'
 import {
   endOfMonth,
   formatMonthLabel,
@@ -22,10 +24,11 @@ const breadcrumb = {
   routes: [{ label: 'Dashboard' }],
 }
 
-const viewOptions = [
-  { label: 'Financeiro', to: '/dashboard/financeiro', active: false },
+const currentAuth = useState<CurrentAuthPayload | null>('auth:current-user', () => null)
+const viewOptions = computed(() => [
+  ...(canViewDashboard(currentAuth.value, 'financial') ? [{ label: 'Financeiro', to: '/dashboard/financeiro', active: false }] : []),
   { label: 'Operacional', to: '/dashboard/operacional', active: true },
-]
+])
 
 const isPersisting = ref(false)
 const requestError = ref('')

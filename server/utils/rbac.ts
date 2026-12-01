@@ -60,34 +60,11 @@ async function seedRbac() {
         name: roleName,
         description: getSystemRoleDescription(roleName),
         isSystem: true,
+        permissions: {
+          create: getSystemRolePermissions(roleName).map(key => ({ permission: { connect: { key } } })),
+        },
       },
     })
   }))
 
-  for (const roleName of systemRoleNames) {
-    const role = await prisma.role.findUniqueOrThrow({
-      where: { name: roleName },
-      select: { id: true },
-    })
-
-    const grantedPermissionKeys = getSystemRolePermissions(roleName)
-
-    await prisma.rolePermission.deleteMany({
-      where: { roleId: role.id },
-    })
-
-    for (const key of grantedPermissionKeys) {
-      const permission = await prisma.permission.findUniqueOrThrow({
-        where: { key },
-        select: { id: true },
-      })
-
-      await prisma.rolePermission.create({
-        data: {
-          roleId: role.id,
-          permissionId: permission.id,
-        },
-      })
-    }
-  }
 }

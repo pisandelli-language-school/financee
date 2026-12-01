@@ -4,6 +4,8 @@ import { useDashboardStore } from '~~/stores/useDashboardStore'
 import { useUserPreferencesStore } from '~~/stores/useUserPreferencesStore'
 import { useDashboardChartColors } from '~/composables/useDashboardChartColors'
 import { getAccountInitials, getInstitutionLogoByKey } from '~/utils/account-institutions'
+import type { CurrentAuthPayload } from '~/types/auth'
+import { canViewDashboard } from '~/utils/dashboard-access'
 import {
   endOfMonth,
   formatMonthLabel,
@@ -27,10 +29,11 @@ const breadcrumb = {
   routes: [{ label: 'Dashboard' }],
 }
 
-const viewOptions = [
+const currentAuth = useState<CurrentAuthPayload | null>('auth:current-user', () => null)
+const viewOptions = computed(() => [
   { label: 'Financeiro', to: '/dashboard/financeiro', active: true },
-  { label: 'Operacional', to: '/dashboard/operacional', active: false },
-]
+  ...(canViewDashboard(currentAuth.value, 'operational') ? [{ label: 'Operacional', to: '/dashboard/operacional', active: false }] : []),
+])
 
 const regimeOptions = [
   { label: 'Regime caixa', value: 'CASH' },

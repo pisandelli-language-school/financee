@@ -20,6 +20,7 @@ const modalLoading = ref(false)
 const editingRole = ref<AuthRoleRecord | null>(null)
 const form = ref<RolePermissionsFormValues>({
   permissionKeys: [],
+  dashboardViews: { financial: true, operational: true },
 })
 const permissionCatalog = ref<PermissionCatalogRecord[]>([])
 
@@ -62,6 +63,7 @@ async function openEditModal(role: AuthRoleRecord) {
   editingRole.value = role
   form.value = {
     permissionKeys: [...role.permissions],
+    dashboardViews: { ...role.dashboardViews },
   }
   requestError.value = ''
   modalOpen.value = true
@@ -84,6 +86,7 @@ async function handleSave() {
   try {
     await permissionsStore.updateItem(editingRole.value.id, {
       permissionKeys: form.value.permissionKeys,
+      dashboardViews: form.value.dashboardViews,
     })
 
     showToast('Permissões atualizadas com sucesso.', {

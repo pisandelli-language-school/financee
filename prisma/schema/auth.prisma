@@ -42,6 +42,8 @@ model Role {
   name        String           @unique
   description String?
   isSystem    Boolean          @default(false)
+  dashboardFinancialEnabled Boolean @default(true)
+  dashboardOperationalEnabled Boolean @default(true)
   permissions RolePermission[]
   users       User[]
   testProfiles TestProfile[]

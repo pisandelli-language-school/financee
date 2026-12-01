@@ -1,5 +1,5 @@
 import { AuthRolesModule } from '~~/app/api/auth'
-import type { AuthRolesFilters } from '~~/app/types/auth'
+import type { AuthRolesFilters, RolePermissionsFormValues } from '~~/app/types/auth'
 import { createCrudStore } from './_createCrudStore'
 
 export const usePermissionsStore = createCrudStore(
@@ -9,7 +9,7 @@ export const usePermissionsStore = createCrudStore(
     create: async () => {
       throw new Error('Operação não suportada.')
     },
-    update: (id, payload: { permissionKeys: string[] }) => AuthRolesModule.updatePermissions(id, payload.permissionKeys),
+    update: (id, payload: RolePermissionsFormValues) => AuthRolesModule.updatePermissions(id, payload.permissionKeys, payload.dashboardViews),
     delete: async () => {
       throw new Error('Operação não suportada.')
     },

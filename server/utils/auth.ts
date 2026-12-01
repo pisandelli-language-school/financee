@@ -100,6 +100,10 @@ function toCurrentAuthPayload(user: UserWithPermissions): CurrentAuthPayload {
       },
     },
     permissions: extractPermissions(user),
+    dashboardViews: {
+      financial: user.internalRole?.dashboardFinancialEnabled ?? false,
+      operational: user.internalRole?.dashboardOperationalEnabled ?? false,
+    },
   }
 }
 
@@ -296,6 +300,14 @@ export async function requirePermission(event: H3Event, permissionKey: string) {
     )
   }
 
+  return resolved
+}
+
+export async function requireDashboardView(event: H3Event, view: 'financial' | 'operational') {
+  const resolved = await requirePermission(event, 'dashboard.view')
+  if (!resolved.current.dashboardViews[view]) {
+    accessDenied('O usuário não possui acesso a esta visão do dashboard.', 'MISSING_DASHBOARD_VIEW')
+  }
   return resolved
 }
 

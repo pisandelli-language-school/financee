@@ -1,4 +1,6 @@
 import type { ConfigCard } from '~/types/backoffice'
+import type { CurrentAuthPayload } from '~/types/auth'
+import { canViewDashboard } from '~/utils/dashboard-access'
 
 interface MenuActionLink {
   type: 'link'
@@ -69,7 +71,7 @@ export const backofficeCards: ConfigCard[] = [
 
 export function useBackofficeNavigation() {
   const route = useRoute()
-  const currentAuth = useState('auth:current-user', () => null as null | { permissions: string[] })
+  const currentAuth = useState<CurrentAuthPayload | null>('auth:current-user', () => null)
   const isInSettings = computed(() => route.path.startsWith('/configuracoes'))
   const isInReports = computed(() => route.path.startsWith('/relatorios'))
   const permissions = computed(() => currentAuth.value?.permissions ?? [])
@@ -181,7 +183,7 @@ export function useBackofficeNavigation() {
   ])
 
   const primaryMenuItems = computed<AppMenuItem[]>(() => [
-    ...(can('dashboard.view')
+    ...(canViewDashboard(currentAuth.value, 'financial') || canViewDashboard(currentAuth.value, 'operational')
       ? [{
           key: 'dashboard',
           label: 'Dashboard',
