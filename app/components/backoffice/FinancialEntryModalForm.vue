@@ -1,22 +1,7 @@
 <script setup lang="ts">
 import { useForm } from 'vee-validate'
-import {
-  AccountModule,
-  CategoryModule,
-  ContactModule,
-  CostCenterModule,
-  PaymentMethodModule,
-  TagModule,
-} from '~/api/backoffice'
-import { FinancialEntriesModule } from '~/api/financial'
-import type {
-  AccountRecord,
-  CategoryRecord,
-  ContactRecord,
-  CostCenterRecord,
-  PaymentMethodRecord,
-  TagRecord,
-} from '~/types/backoffice'
+import { TagModule } from '~/api/backoffice'
+import { FinancialEntriesModule, type FinancialEntryOptions } from '~/api/financial'
 import {
   entryDirectionOptions,
   entryTypeOptions,
@@ -48,12 +33,12 @@ const emit = defineEmits<{
 const { showToast } = useToaster()
 const { getErrorMessage } = useBackofficeApiFeedback()
 
-const accountRecords = ref<AccountRecord[]>([])
-const categoryRecords = ref<CategoryRecord[]>([])
-const costCenterRecords = ref<CostCenterRecord[]>([])
-const contactRecords = ref<ContactRecord[]>([])
-const paymentMethodRecords = ref<PaymentMethodRecord[]>([])
-const tagRecords = ref<TagRecord[]>([])
+const accountRecords = ref<FinancialEntryOptions['accounts']>([])
+const categoryRecords = ref<FinancialEntryOptions['categories']>([])
+const costCenterRecords = ref<FinancialEntryOptions['costCenters']>([])
+const contactRecords = ref<FinancialEntryOptions['contacts']>([])
+const paymentMethodRecords = ref<FinancialEntryOptions['paymentMethods']>([])
+const tagRecords = ref<FinancialEntryOptions['tags']>([])
 const loading = ref(false)
 const optionsLoading = ref(false)
 const errorMessage = ref('')
@@ -218,21 +203,13 @@ async function loadOptions() {
   optionsLoading.value = true
 
   try {
-    const [paymentMethods, accounts, categories, costCenters, contacts, tags] = await Promise.all([
-      PaymentMethodModule.list({ search: '', page: 1, pageSize: 200 }),
-      AccountModule.list({ search: '', page: 1, pageSize: 200 }),
-      CategoryModule.list({ search: '', type: '', page: 1, pageSize: 200 }),
-      CostCenterModule.list({ search: '', page: 1, pageSize: 200 }),
-      ContactModule.list({ search: '', nature: '', role: '', page: 1, pageSize: 200 }),
-      TagModule.list({ search: '', page: 1, pageSize: 200 }),
-    ])
-
-    paymentMethodRecords.value = paymentMethods.items.filter(item => item.isActive)
-    accountRecords.value = accounts.items.filter(item => item.isActive)
-    categoryRecords.value = categories.items.filter(item => item.isActive)
-    costCenterRecords.value = costCenters.items.filter(item => item.isActive)
-    contactRecords.value = contacts.items.filter(item => item.isActive)
-    tagRecords.value = tags.items.filter(item => item.isActive)
+    const options = await FinancialEntriesModule.options()
+    paymentMethodRecords.value = options.paymentMethods
+    accountRecords.value = options.accounts
+    categoryRecords.value = options.categories
+    costCenterRecords.value = options.costCenters
+    contactRecords.value = options.contacts
+    tagRecords.value = options.tags
   } catch (error) {
     errorMessage.value = getErrorMessage(error, 'Não foi possível carregar as opções do formulário.')
   } finally {

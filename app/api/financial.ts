@@ -35,7 +35,22 @@ async function fetchFinancial<T>(endpoint: string, options: FinancialRequestOpti
   return await request(endpoint, options)
 }
 
+export interface FinancialEntryOptions {
+  accounts: Array<{ id: string; name: string }>
+  categories: Array<{ id: string; name: string; type: 'INCOME' | 'EXPENSE'; parentId: string | null; parentName: string | null }>
+  contacts: Array<{ id: string; name: string; roles: string[] }>
+  costCenters: Array<{ id: string; name: string }>
+  paymentMethods: Array<{ id: string; name: string }>
+  tags: Array<{ id: string; name: string }>
+}
+
 export const FinancialEntriesModule = {
+  async options() {
+    return await fetchFinancial<FinancialEntryOptions>('/api/lancamentos/options', {
+      method: 'GET',
+      ...useFinancialRequestOptions(),
+    })
+  },
   async list(filters: FinancialEntryFilters) {
     const requestOptions = useFinancialRequestOptions()
 

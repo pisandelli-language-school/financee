@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { AccountModule, CategoryModule, ContactModule, PaymentMethodModule, TagModule } from '~/api/backoffice'
 import { FinancialEntriesModule } from '~/api/financial'
 import type { AppTableColumn, AppTableRowAttrs } from '~/types/backoffice'
 import {
@@ -198,71 +197,15 @@ async function loadSummaryComparisons() {
 }
 
 async function loadFilterOptions() {
-  const [categoriesResponse, accountsResponse, contactsResponse, paymentMethodsResponse, tagsResponse] = await Promise.all([
-    CategoryModule.list({
-      search: '',
-      type: '',
-      page: 1,
-      pageSize: 200,
-    }),
-    AccountModule.list({
-      search: '',
-      page: 1,
-      pageSize: 200,
-    }),
-    ContactModule.list({
-      search: '',
-      nature: '',
-      role: '',
-      page: 1,
-      pageSize: 200,
-    }),
-    PaymentMethodModule.list({
-      search: '',
-      page: 1,
-      pageSize: 200,
-    }),
-    TagModule.list({
-      search: '',
-      page: 1,
-      pageSize: 200,
-    }),
-  ])
-
-  categoryOptions.value = categoriesResponse.items
-    .filter(item => item.isActive)
-    .map(item => ({
-      label: item.parentName ? `${item.parentName} / ${item.name}` : item.name,
-      value: item.id,
-    }))
-
-  accountOptions.value = accountsResponse.items
-    .filter(item => item.isActive)
-    .map(item => ({
-      label: item.name,
-      value: item.id,
-    }))
-
-  contactOptions.value = contactsResponse.items
-    .filter(item => item.isActive)
-    .map(item => ({
-      label: item.name,
-      value: item.id,
-    }))
-
-  paymentMethodOptions.value = paymentMethodsResponse.items
-    .filter(item => item.isActive)
-    .map(item => ({
-      label: item.name,
-      value: item.id,
-    }))
-
-  tagOptions.value = tagsResponse.items
-    .filter(item => item.isActive)
-    .map(item => ({
-      label: item.name,
-      value: item.id,
-    }))
+  const options = await FinancialEntriesModule.options()
+  categoryOptions.value = options.categories.map(item => ({
+    label: item.parentName ? `${item.parentName} / ${item.name}` : item.name,
+    value: item.id,
+  }))
+  accountOptions.value = options.accounts.map(item => ({ label: item.name, value: item.id }))
+  contactOptions.value = options.contacts.map(item => ({ label: item.name, value: item.id }))
+  paymentMethodOptions.value = options.paymentMethods.map(item => ({ label: item.name, value: item.id }))
+  tagOptions.value = options.tags.map(item => ({ label: item.name, value: item.id }))
 }
 
 const handleSearch = useDebounceFn((value: string) => {
