@@ -45,4 +45,13 @@ describe('welcome page', () => {
     await flushPromises()
     expect(navigateTo).toHaveBeenCalledWith('/acesso-negado', { replace: true })
   })
+  it('offers an exit from a no-role test session', async () => {
+    getCurrentUser.mockRejectedValue({ statusCode: 403, data: { data: { code: 'INTERNAL_ROLE_REQUIRED', testSession: true } } })
+    const wrapper = mount(WelcomePage, { global: { stubs } })
+    await flushPromises()
+    expect(wrapper.text()).toContain('Você está simulando um usuário sem perfil')
+    expect(wrapper.text()).toContain('Encerrar modo de teste')
+    expect(wrapper.text()).not.toContain('Sair')
+  })
+
 })

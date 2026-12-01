@@ -92,12 +92,12 @@ async function saveTestProfile() {
   finally { testSaving.value = false }
 }
 
-async function startTest(profile: TestProfile) {
+async function startTest(profile?: TestProfile) {
   testError.value = ''
   try {
-    await $fetch('/api/auth/test-session/start', { method: 'POST', body: { profileId: profile.id } })
+    await $fetch('/api/auth/test-session/start', { method: 'POST', body: profile ? { profileId: profile.id } : { withoutRole: true } })
     localStorage.setItem('financee:test-mode', crypto.randomUUID())
-    window.location.assign('/dashboard')
+    window.location.assign(profile ? '/dashboard' : '/boas-vindas')
   } catch (error) { testError.value = getErrorMessage(error, 'Não foi possível iniciar o teste.') }
 }
 
@@ -238,6 +238,7 @@ dd-stack
     dd-alert(v-if="testError && !testModalOpen" danger :closable="false") {{ testError }}
     backoffice-list-panel(:columns="testColumns" :data="testProfiles" :loading="false" :page="1" :total="testProfiles.length" :page-size="testProfiles.length || 50")
       template(#toolbar)
+        dd-button(outline icon="lucide:user-round" @click="startTest()") Testar sem perfil
         dd-button(primary icon="lucide:plus" @click="editTestProfile()") Novo perfil de teste
       template(#cell-role="{ row }")
         span {{ row.role.name }}

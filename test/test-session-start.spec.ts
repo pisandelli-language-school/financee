@@ -35,4 +35,13 @@ describe('start test session', () => {
     expect(createAuditLog).toHaveBeenCalledWith(expect.objectContaining({ eventType: 'TEST_SESSION_STARTED' }))
     expect(setCookie).toHaveBeenCalledWith(expect.anything(), 'financee-test-session', expect.any(String), expect.objectContaining({ httpOnly: true, sameSite: 'lax' }))
   })
+  it('starts a no-role simulation without looking up a test profile', async () => {
+    const handler = (await import('~~/server/api/auth/test-session/start.post')).default
+    createSession.mockResolvedValue({ id: 'session' })
+    await handler({ body: { withoutRole: true } } as never)
+    expect(findProfile).not.toHaveBeenCalled()
+    expect(createSession).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ actorId: 'admin', profileId: '__no_internal_role__' }) }))
+    expect(createAuditLog).toHaveBeenCalledWith(expect.objectContaining({ entityLabel: 'Sem perfil' }))
+  })
+
 })

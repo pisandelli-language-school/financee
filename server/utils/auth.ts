@@ -1,3 +1,4 @@
+import { NO_ROLE_TEST_PROFILE_ID } from '~~/server/utils/test-session'
 import { serverSupabaseUser } from '#supabase/server'
 import type { Permission, Role, RolePermission, User as PrismaUser } from '@prisma/client'
 import type { H3Event } from 'h3'
@@ -251,6 +252,9 @@ export async function requireFinanceeUser(event: H3Event) {
   })
   if (!session || session.actorId !== resolved.user.id || session.endedAt || session.expiresAt <= new Date() || resolved.user.internalRole?.name !== 'Admin') {
     accessDenied('A sessão de teste é inválida ou expirou. Encerre o modo de teste.', 'TEST_SESSION_INVALID')
+  }
+  if (session.profileId === NO_ROLE_TEST_PROFILE_ID) {
+    throw createError({ statusCode: 403, message: 'Usuário autenticado sem papel interno atribuído.', data: { code: 'INTERNAL_ROLE_REQUIRED', testSession: true } })
   }
   const profile = await prisma.testProfile.findUnique({
     where: { id: session.profileId },
