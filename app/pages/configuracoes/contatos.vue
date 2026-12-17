@@ -5,6 +5,7 @@ import { contactPendingFields } from '~~/shared/utils/contact-import'
 import { useContactsStore } from '~~/stores/useContactsStore'
 
 const store = useContactsStore()
+const currentAuth = useState('auth:current-user', () => null as null | { permissions: string[] })
 const { getBreadcrumb, getSectionMeta } = useBackofficeSections()
 const { getErrorMessage } = useBackofficeApiFeedback()
 const { showToast } = useToaster()
@@ -176,7 +177,7 @@ dd-stack
         @update:model-value="handleNatureFilter"
         small
       )
-      dd-button(small outline icon-only icon="lucide:upload" aria-label="Importar contatos" title="Importar contatos" @click="importOpen = true")
+      dd-button(v-if="currentAuth?.permissions.includes('contatos.import')" small outline icon-only icon="lucide:upload" aria-label="Importar contatos" title="Importar contatos" @click="importOpen = true")
       dd-button(small primary icon="lucide:plus" @click="openCreateModal") Novo contato
 
     template(#cell-pending="{ row }")

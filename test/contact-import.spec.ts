@@ -45,8 +45,14 @@ describe('importação de contatos', () => {
   it('exige permissão e não grava na prévia', async () => {
     readBody.mockResolvedValue({ confirm: false, file: { version: 1, contacts: [legacy] } })
     const result = await handler({} as never)
-    expect(requirePermission).toHaveBeenCalledWith(expect.anything(), 'contatos.create')
+    expect(requirePermission).toHaveBeenCalledWith(expect.anything(), 'contatos.import')
     expect(result).toMatchObject({ items: [{ pending: expect.arrayContaining(['Selecione a natureza do contato.']) }] })
+    expect(create).not.toHaveBeenCalled()
+  })
+  it('bloqueia importação antes de ler os dados quando a permissão é negada', async () => {
+    requirePermission.mockRejectedValueOnce({ statusCode: 403 })
+    await expect(handler({} as never)).rejects.toMatchObject({ statusCode: 403 })
+    expect(readBody).not.toHaveBeenCalled()
     expect(create).not.toHaveBeenCalled()
   })
   it('bloqueia duplicidade de documento mesmo com pontuação diferente', async () => {

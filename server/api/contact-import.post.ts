@@ -4,7 +4,7 @@ import { normalizeContactPayload } from '~~/server/utils/backoffice'
 import { prisma } from '~~/server/utils/prisma'
 
 export default defineEventHandler(async (event) => {
-  const { user: actor } = await requirePermission(event, 'contatos.create')
+  const { user: actor } = await requirePermission(event, 'contatos.import')
   const body = await readBody(event)
   const parsed = contactImportSchema.safeParse(body?.file)
   if (!parsed.success || typeof body?.confirm !== 'boolean') {

@@ -4,6 +4,8 @@ import { getAccountInitials, getInstitutionLogoByKey } from '~/utils/account-ins
 
 const props = defineProps<{
   account: AccountRecord
+  canEdit: boolean
+  canDelete: boolean
 }>()
 
 defineEmits<{
@@ -38,8 +40,9 @@ dd-card(:class="fin.card")
       span(:class="fin.balanceLabel") Saldo inicial
       strong(:class="fin.balance") {{ balanceLabel }}
 
-    dd-cluster(compact :class="fin.actions")
+    dd-cluster(v-if="canEdit || canDelete" compact :class="fin.actions")
       dd-button(
+        v-if="canEdit"
         outline
         small
         icon="lucide:pencil"
@@ -48,6 +51,7 @@ dd-card(:class="fin.card")
         @click="$emit('edit', account)"
       ) Editar
       dd-button(
+        v-if="canDelete"
         ghost
         small
         danger

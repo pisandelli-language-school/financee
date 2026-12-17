@@ -29,6 +29,7 @@ export const protectedAppModules = [
 export const crudActions = ['view', 'create', 'update', 'delete'] as const
 
 export const specialPermissionKeys = [
+  'contatos.import',
   'lancamentos.pay',
   'lancamentos.cancel',
   'contratos.generate',
