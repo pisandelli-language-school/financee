@@ -97,7 +97,7 @@ model Contact {
   financialResponsible  ContactFinancialResponsible?
   entries               FinancialEntry[]
   contracts             Contract[]                   @relation("ClientContracts")
-  notes                 String?
+  notes                 String?                      @db.Text
   isActive              Boolean                      @default(true)
   createdAt             DateTime                     @default(now())
   updatedAt             DateTime                     @updatedAt

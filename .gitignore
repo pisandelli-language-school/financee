@@ -24,6 +24,8 @@ logs/
 *.log
 npm-debug.log*
 pnpm-debug.log*
+__pycache__/
+*.py[cod]
 
 # OS / editor
 .DS_Store
@@ -34,3 +36,13 @@ Thumbs.db
 # Prisma
 prisma/*.db
 /app/generated/prisma
+
+# Arquivos de dados de importação e fixtures locais não são versionados
+/test/**/import*.json
+/test/**/*import*.json
+/test/**/*import*/**/*.json
+/test/**/*importacao*/**/*.json
+/test/fixtures/importacao/**
+/test/fixtures/import/**
+/scripts/restore-system-defaults.sql
+/scripts/inspect-system-defaults.sql
