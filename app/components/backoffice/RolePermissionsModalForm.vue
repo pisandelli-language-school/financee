@@ -137,6 +137,7 @@ function formatPermissionLabel(permission: PermissionCatalogRecord) {
     'automacoes.manage': 'Gerenciar automações',
     'contratos.generate': 'Gerar lançamentos',
     'contratos.renew': 'Renovar contrato',
+    'contatos.import': 'Importar contatos',
     'dashboard.view': 'Visualizar dashboard',
     'integracoes.manage': 'Gerenciar integrações',
     'jobs.run': 'Executar job',

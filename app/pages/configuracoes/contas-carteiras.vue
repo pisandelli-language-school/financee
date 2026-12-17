@@ -3,6 +3,10 @@ import type { AccountFormValues, AccountRecord, AppTableColumn } from '~/types/b
 import { useAccountsStore } from '~~/stores/useAccountsStore'
 
 const store = useAccountsStore()
+const currentAuth = useState('auth:current-user', () => null as null | { permissions: string[] })
+const canCreate = computed(() => currentAuth.value?.permissions.includes('contas.create') ?? false)
+const canUpdate = computed(() => currentAuth.value?.permissions.includes('contas.update') ?? false)
+const canDelete = computed(() => currentAuth.value?.permissions.includes('contas.delete') ?? false)
 const { getBreadcrumb, getSectionMeta } = useBackofficeSections()
 const { getErrorMessage } = useBackofficeApiFeedback()
 const { showToast } = useToaster()
@@ -132,7 +136,7 @@ dd-stack
         placeholder="Buscar..."
         @update:model-value="handleSearch"
       )
-      dd-button(small primary icon="lucide:plus" @click="openCreateModal") Nova conta
+      dd-button(v-if="canCreate" small primary icon="lucide:plus" @click="openCreateModal") Nova conta
 
     template(#content)
       dd-grid(v-if="isLoading" :class="fin.grid")
@@ -158,6 +162,8 @@ dd-stack
           v-for="account in store.data"
           :key="account.id"
           :account="account"
+          :can-edit="canUpdate"
+          :can-delete="canDelete"
           @edit="openEditModal"
           @delete="askDelete"
         )

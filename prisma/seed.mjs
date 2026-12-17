@@ -40,6 +40,7 @@ const crudModules = [
   'automacoes',
 ]
 const specialPermissionKeys = [
+  'contatos.import',
   'lancamentos.pay',
   'lancamentos.cancel',
   'contratos.generate',
@@ -161,6 +162,7 @@ function getSystemRolePermissions(roleName) {
       'contratos.generate',
       'contatos.view',
       'contatos.create',
+      'contatos.import',
       'contatos.update',
       'contatos.delete',
       'categorias.view',
@@ -202,6 +204,7 @@ function getSystemRolePermissions(roleName) {
       'contratos.renew',
       'contatos.view',
       'contatos.create',
+      'contatos.import',
       'contatos.update',
       'contatos.delete',
       'tags.view',

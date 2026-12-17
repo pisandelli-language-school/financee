@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type { AppTableColumn, ContactFormValues, ContactRecord } from '~/types/backoffice'
 import { contactNatureOptions, contactRoleOptions } from '~/types/backoffice'
+import { contactPendingFields } from '~~/shared/utils/contact-import'
 import { useContactsStore } from '~~/stores/useContactsStore'
 
 const store = useContactsStore()
+const currentAuth = useState('auth:current-user', () => null as null | { permissions: string[] })
 const { getBreadcrumb, getSectionMeta } = useBackofficeSections()
 const { getErrorMessage } = useBackofficeApiFeedback()
 const { showToast } = useToaster()
@@ -11,6 +13,7 @@ const { showToast } = useToaster()
 const meta = getSectionMeta('contatos')
 const form = ref<ContactFormValues>(createEmptyContactForm())
 const modalOpen = ref(false)
+const importOpen = ref(false)
 const deleteOpen = ref(false)
 const editingRecord = ref<ContactRecord | null>(null)
 const deleteTarget = ref<ContactRecord | null>(null)
@@ -18,6 +21,7 @@ const requestError = ref('')
 
 const columns: AppTableColumn[] = [
   { key: 'name', title: 'Nome', sortable: true },
+  { key: 'pending', title: 'Revisão', sortable: true },
   { key: 'roles', title: 'Papéis', width: '220px', sortable: true },
   { key: 'nature', title: 'Natureza', width: '140px' },
   { key: 'email', title: 'Contato', sortable: true },
@@ -37,7 +41,10 @@ const natureFilterOptions = [
 const { status } = await useAsyncData('backoffice-contacts', () => store.fetch())
 const isLoading = computed(() => status.value === 'pending' || store.loading)
 const isEmpty = computed(() => !isLoading.value && !store.data.length && !store.error)
-
+const tableData = computed(() => store.data.map((contact) => {
+  const pendingFields = contactPendingFields(contact)
+  return { ...contact, pending: pendingFields.length ? 1 : 0, pendingFields }
+}))
 async function refreshList() {
   requestError.value = ''
   await store.fetch()
@@ -133,7 +140,7 @@ dd-stack
 
   backoffice-list-panel(
     :columns="columns"
-    :data="store.data"
+    :data="tableData"
     :loading="isLoading"
     :is-invalid="Boolean(store.error)"
     :error-message="store.error?.message"
@@ -170,7 +177,14 @@ dd-stack
         @update:model-value="handleNatureFilter"
         small
       )
+      dd-button(v-if="currentAuth?.permissions.includes('contatos.import')" small outline icon-only icon="lucide:upload" aria-label="Importar contatos" title="Importar contatos" @click="importOpen = true")
       dd-button(small primary icon="lucide:plus" @click="openCreateModal") Novo contato
+
+    template(#cell-pending="{ row }")
+      dd-stack(v-if="row.pending" compact nogap)
+        dd-badge(warning) Revisar
+        span(:class="fin.subcopy") {{ row.pendingFields.join(', ') }}
+      span(v-else) —
 
     template(#cell-roles="{ row }")
       dd-cluster(compact)
@@ -181,7 +195,7 @@ dd-stack
         ) {{ role === 'CLIENT' ? 'Cliente' : role === 'SUPPLIER' ? 'Fornecedor' : 'Outro' }}
 
     template(#cell-nature="{ row }")
-      dd-badge(info) {{ row.nature === 'COMPANY' ? 'PJ' : row.nature === 'INDIVIDUAL' ? 'PF' : 'Estrangeiro' }}
+      dd-badge(info) {{ row.nature === 'COMPANY' ? 'PJ' : row.nature === 'INDIVIDUAL' ? 'PF' : row.nature === 'FOREIGN' ? 'Estrangeiro' : 'Não informada' }}
 
     template(#cell-email="{ row }")
       dd-stack(compact nogap)
@@ -197,6 +211,13 @@ dd-stack
         title="Nenhum contato encontrado"
         message="Crie contatos com papéis múltiplos para contratos, cobranças e operação."
       )
+
+  backoffice-contact-import-modal(
+    v-if="importOpen"
+    :open="importOpen"
+    @update:open="importOpen = $event"
+    @imported="refreshList"
+  )
 
   backoffice-contact-modal-form(
     v-if="modalOpen"

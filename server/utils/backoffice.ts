@@ -678,6 +678,10 @@ export function normalizeContactPayload(payload: ContactFormValues) {
 
   const roles = validateRoles(payload.roles)
   const nature = payload.nature as ContactNature
+  if (!['INDIVIDUAL', 'COMPANY', 'FOREIGN'].includes(nature)) {
+    validationError('Selecione a natureza do contato.', 'nature')
+  }
+  const validNature = nature as Exclude<ContactNature, 'UNKNOWN'>
   const document = optionalString(payload.document)
   const birthDate = parseDateOnly(payload.birthDate)
   const email = optionalString(payload.email)
@@ -729,7 +733,7 @@ export function normalizeContactPayload(payload: ContactFormValues) {
     tradeName: optionalString(payload.tradeName),
     document,
     documentType,
-    nature,
+    nature: validNature,
     roles,
     birthDate,
     municipalRegistration: optionalString(payload.municipalRegistration),

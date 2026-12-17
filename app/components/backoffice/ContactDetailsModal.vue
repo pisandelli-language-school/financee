@@ -11,7 +11,7 @@ const props = defineProps<{
 
 defineEmits<{ (event: 'update:open', value: boolean): void }>()
 
-const natureLabel = computed(() => contactNatureOptions.find(option => option.value === props.contact?.nature)?.label ?? props.contact?.nature)
+const natureLabel = computed(() => props.contact?.nature === 'UNKNOWN' ? 'Não informada' : contactNatureOptions.find(option => option.value === props.contact?.nature)?.label ?? props.contact?.nature)
 const documentLabel = computed(() => documentTypeOptions.find(option => option.value === props.contact?.documentType)?.label ?? 'Documento')
 const address = computed(() => {
   const value = props.contact?.address

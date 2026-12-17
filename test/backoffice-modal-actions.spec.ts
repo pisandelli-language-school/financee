@@ -248,7 +248,7 @@ describe('backoffice modal actions smoke', () => {
   it('opens the contact modal from the create action', async () => {
     const wrapper = await mountPage(ContatosPage)
 
-    await wrapper.get('button').trigger('click')
+    await wrapper.findAll('button').find(button => button.text() === 'Novo contato')!.trigger('click')
     await flushPromises()
 
     expect(wrapper.get('[data-testid="contact-modal"]').text()).toContain('Novo contato')

@@ -1,0 +1,1 @@
+ALTER TABLE `Contact` MODIFY `notes` TEXT NULL;
